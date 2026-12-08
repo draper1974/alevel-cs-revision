@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Machine Room – Chapter 20 · Part 3 · Low-Level and Imperative Programming</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#0B1230; --bg-deep:#070C22; --panel:#111A42; --panel-2:#16214F; --edge:#2A3A7A;
+  --paper:#F4F6FF; --ink:#EEF2FF; --dim:#B4BEE6; --faint:#7A86B8;
+  --ok:#3BE08A; --bad:#FF5A6A; --blue:#4D6BFF; --gold:#FFD84D;
+  --led:#4D6BFF; --led-soft:rgba(77,107,255,.16);
+  --head:'Space Grotesk',system-ui,sans-serif; --body:'Atkinson Hyperlegible',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{min-height:100vh;color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;background-color:var(--bg);
+  background-image:radial-gradient(circle at 50% -10%,rgba(77,107,255,.32),transparent 60%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='none' stroke='%23B4BEE6' stroke-opacity='.06' stroke-width='2'%3E%3Crect x='10' y='10' width='40' height='40' rx='4'/%3E%3Cpath d='M70 30h40M90 10v40M10 90h40M70 70l40 40M110 70l-40 40'/%3E%3C/g%3E%3C/svg%3E");}
+.screen{display:none}.screen.active{display:block}
+.wrap{max-width:920px;margin:0 auto;padding:22px 16px 64px}
+button{font-family:inherit;cursor:pointer;color:inherit}
+button:focus-visible,[tabindex]:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+code,.mono{font-family:var(--mono)}
+b{color:#fff}
+.module{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1.5px solid var(--edge);border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);position:relative}
+
+/* welcome */
+.title-block{text-align:center;padding:6px 0}
+.hero{max-width:640px;margin:0 auto}.hero svg{width:100%;height:auto;display:block}
+h1{font-family:var(--head);font-weight:700;font-size:clamp(40px,7.5vw,70px);line-height:1;margin:6px 0 8px;letter-spacing:-.5px;color:#fff}
+h1 span{color:var(--gold)}
+.sub{color:var(--dim);margin:0 0 18px}
+.map{padding:26px 22px 24px;margin-top:8px}
+.map h2{font-family:var(--head);font-size:20px;margin:0 0 14px;color:var(--dim);font-weight:600;text-align:center}
+.zones{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.zone{border:1.5px solid var(--edge);border-radius:14px;background:var(--bg-deep);padding:14px 10px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;border-top:4px solid var(--lc);transition:border-color .15s,transform .08s}
+.zone:hover{border-color:var(--lc);transform:translateY(-2px)}
+.zone-num{font-family:var(--head);font-weight:700;font-size:13px;color:var(--lc);letter-spacing:1px;text-transform:uppercase}
+.zone-name{font-family:var(--head);font-weight:700;font-size:17px;color:#fff;line-height:1.15}
+.zone-topic{font-size:14px;color:var(--dim);line-height:1.3}
+.zone-qs{font-family:var(--mono);font-size:12.5px;color:var(--faint)}
+.zone-best{font-family:var(--mono);font-size:13px;color:var(--lc);min-height:18px}
+.zone-go{margin-top:auto;border:1.5px solid var(--lc);color:var(--lc);background:transparent;border-radius:999px;padding:6px 14px;font-family:var(--head);font-weight:700;font-size:14px}
+.zone-go:hover{background:var(--lc);color:#0B1230}
+.rules-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 20px}
+.rule{border-left:3px solid var(--gold);padding:4px 12px;font-size:15px;color:var(--dim)}
+.rule b{display:block;font-family:var(--head);font-size:16px;color:#fff;font-weight:600}
+.btn-main{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;border:0;border-radius:999px;padding:16px;background:var(--gold);color:#2b2200;font-family:var(--head);font-weight:700;font-size:21px;box-shadow:0 0 0 4px rgba(255,216,77,.22),0 8px 24px rgba(255,216,77,.22)}
+.btn-main:hover{box-shadow:0 0 0 6px rgba(255,216,77,.32),0 8px 30px rgba(255,216,77,.35)}
+.btn-alt{display:block;width:100%;margin-top:12px;border:1.5px solid var(--blue);background:transparent;border-radius:999px;padding:13px;font-family:var(--head);font-weight:700;font-size:18px;color:#fff}
+.btn-alt:hover{background:var(--blue)}
+.foot{text-align:center;color:var(--faint);font-size:14px;margin:14px 0 0}
+.reset-link{display:block;margin:10px auto 0;background:none;border:0;color:var(--faint);font-size:14px;text-decoration:underline}
+
+/* console */
+.console{display:flex;align-items:center;gap:16px;padding:14px 18px;margin-bottom:16px;border-radius:14px;background:var(--bg-deep);border:1.5px solid var(--edge)}
+.qnum{font-family:var(--head);font-weight:600;color:var(--dim);white-space:nowrap;font-size:15px}
+.qnum strong{color:#fff;font-size:18px}
+.tabs{flex:1;display:grid;gap:4px;align-items:center}
+.tab{height:12px;border-radius:3px 3px 0 0;background:#1E2A5E;transition:background .3s}
+.tab.cur{background:transparent;outline:2px solid var(--pc);outline-offset:-2px;animation:pulse 1.2s ease-in-out infinite}
+.tab.ok{background:var(--pc);box-shadow:0 0 8px var(--pc)}
+.tab.part{background:linear-gradient(90deg,var(--pc) 50%,#1E2A5E 50%)}
+.tab.miss{background:#5a2a3a}
+@keyframes pulse{50%{opacity:.35}}
+.readout{font-family:var(--mono);font-weight:600;background:#050920;border:1px solid #26357A;border-radius:8px;padding:5px 10px;color:var(--gold);white-space:nowrap;font-size:17px}
+.readout small{color:var(--faint);font-size:12px;margin-right:6px;font-family:var(--head)}
+.btn-exit{border:1.5px solid var(--edge);background:transparent;border-radius:8px;padding:4px 10px;font-size:14px;color:var(--dim)}
+
+/* question */
+.q-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:22px 26px 14px;border-bottom:1px solid var(--edge);flex-wrap:wrap}
+.q-level{display:flex;align-items:center;gap:10px;font-family:var(--head);font-weight:600;font-size:16px;color:var(--led)}
+.q-level i{width:12px;height:12px;border-radius:3px;background:var(--led);box-shadow:0 0 10px var(--led)}
+.q-type{font-size:14px;color:var(--dim)}
+.marks{display:inline-block;margin-left:8px;font-family:var(--mono);font-size:13px;color:#0B1230;background:var(--led);border-radius:6px;padding:1px 8px;font-weight:600}
+.q-body{padding:22px 30px 28px}
+.prompt{font-size:19px;margin:0 0 16px;line-height:1.45}
+.prompt b{color:var(--led)}
+.prompt code{color:#fff;background:rgba(255,255,255,.07);padding:0 5px;border-radius:4px}
+.ref{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--led);border:1px solid var(--led);border-radius:999px;padding:3px 12px;margin-bottom:12px}
+.label-cs{display:block;font-size:13.5px;color:var(--faint);font-style:italic;margin:-4px 0 10px}
+.banner{display:grid;grid-template-columns:220px 1fr;gap:20px;align-items:center;border-radius:16px;padding:16px;margin-bottom:20px;background:linear-gradient(120deg,var(--led-soft),transparent 70%);border:1.5px solid var(--led);animation:bootup .55s ease-out}
+.banner img{width:100%;height:auto;border-radius:12px;background:#fff;display:block}
+.bn-lv{font-family:var(--mono);font-size:14px;color:var(--led)}
+.bn-name{font-family:var(--head);font-weight:700;font-size:28px;line-height:1.1;margin:2px 0 6px;color:#fff}
+.bn-desc{color:var(--dim);font-size:15px}
+.banner.boss{border-width:2px;background:repeating-linear-gradient(135deg,rgba(255,216,77,.10) 0 14px,transparent 14px 28px)}
+@keyframes bootup{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+
+/* code */
+.code{background:#060B24;border:1.5px solid var(--edge);border-radius:12px;padding:10px 0;margin:0 0 16px;font-family:var(--mono);font-size:15.5px;overflow-x:auto}
+.cl{display:flex;align-items:stretch;white-space:pre;min-height:28px;line-height:28px}
+.cl .ln{flex:none;width:44px;text-align:right;padding-right:12px;color:#4A5894;user-select:none}
+.cl .tx{flex:1;padding-right:14px;color:#DCE3FA}
+.cl.click{cursor:pointer}.cl.click:hover .tx{background:rgba(255,255,255,.04)}
+.cl.sel .tx{background:var(--led-soft);box-shadow:inset 3px 0 0 var(--led)}
+.cl.okl .tx{background:rgba(59,224,138,.14);box-shadow:inset 3px 0 0 var(--ok)}
+.cl.badl .tx{background:rgba(255,90,106,.14);box-shadow:inset 3px 0 0 var(--bad)}
+.cl.now .tx{background:rgba(255,216,77,.12);box-shadow:inset 3px 0 0 var(--gold)}
+.cl .fix{color:var(--ok);margin-left:14px;font-family:var(--body);font-size:14px}
+.tok-k{color:#9DB0FF}.tok-s{color:#9FE3B3}.tok-c{color:#6F7CB0}.tok-n{color:#FFC98B}.tok-v{color:#FFD84D}
+.gap{display:inline-block;min-width:74px;height:24px;line-height:20px;vertical-align:middle;border:1.5px dashed var(--led);border-radius:6px;padding:0 8px;margin:0 2px;background:rgba(255,255,255,.03);color:var(--led);font-family:var(--mono);font-size:14.5px;text-align:center;cursor:pointer}
+.gap.filled{border-style:solid;background:var(--led-soft);color:#fff}
+.gap.okg{border-color:var(--ok);background:rgba(59,224,138,.15)}.gap.badg{border-color:var(--bad);background:rgba(255,90,106,.15)}
+.gap.open{box-shadow:0 0 0 3px var(--led-soft)}
+.picker{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:-4px 0 16px;padding:12px;border-radius:12px;border:1.5px solid var(--led);background:var(--led-soft)}
+.picker .lbl{width:100%;text-align:center;font-family:var(--head);font-weight:600;font-size:15px}
+.pick{border:1.5px solid var(--edge);border-bottom-width:4px;background:var(--bg-deep);border-radius:10px;padding:7px 12px;font-family:var(--mono);font-size:14.5px;color:#fff}
+.pick:hover{border-color:var(--led)}
+
+/* parsons */
+.par-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.par-h{font-family:var(--head);font-weight:600;color:var(--dim);font-size:15px;margin:0 0 6px}
+.par-box{min-height:120px;border:1.5px dashed var(--edge);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px;background:rgba(0,0,0,.15)}
+.par-line{text-align:left;border:1.5px solid var(--edge);border-radius:8px;background:#060B24;padding:6px 10px;font-family:var(--mono);font-size:14.5px;white-space:pre;color:#DCE3FA;overflow-x:auto}
+.par-line:hover{border-color:var(--led)}
+.par-line.okp{border-color:var(--ok)}
+.par-line .num{color:#4A5894;margin-right:8px}
+
+/* sort */
+.sort-cards{display:grid;gap:10px}
+.scard{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1.5px solid var(--edge);border-radius:12px;background:var(--bg-deep);padding:10px 12px}
+.scard .st{flex:1;min-width:200px;font-size:16px}
+.scard .st code{color:var(--gold)}
+.sbins{display:flex;gap:6px;flex-wrap:wrap}
+.sbin{border:1.5px solid var(--edge);background:#0E1640;border-radius:8px;padding:6px 10px;font-family:var(--head);font-weight:600;font-size:14px;color:var(--dim)}
+.sbin.sel{border-color:var(--led);background:var(--led);color:#0B1230}
+.sbin.okb{border-color:var(--ok);color:var(--ok);background:transparent}
+.sbin.badb{border-color:var(--bad);color:var(--bad);background:transparent}
+
+/* MCQ */
+.choices{display:grid;gap:10px}
+.choice-btn{display:flex;align-items:center;gap:14px;text-align:left;background:#0E1640;border:1.5px solid var(--edge);border-bottom-width:4px;border-radius:12px;padding:12px 16px;font-size:17px;transition:border-color .15s,transform .06s}
+.choice-btn:hover:not(:disabled){border-color:var(--led)}
+.choice-btn:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+.choice-letter{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid var(--faint);display:flex;align-items:center;justify-content:center;font-family:var(--head);font-weight:700;color:var(--dim)}
+.choice-btn .mono{white-space:pre-wrap}
+.choice-btn.correct{border-color:var(--ok)}.choice-btn.correct .choice-letter{background:var(--ok);border-color:var(--ok);color:#06301a}
+.choice-btn.wrong{border-color:var(--bad);opacity:.85}.choice-btn.wrong .choice-letter{background:var(--bad);border-color:var(--bad);color:#3a0507}
+.choice-btn:disabled{cursor:default}
+
+/* chips (diagram, goal, clauses, rules) */
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.chip{border:1.5px solid var(--edge);border-bottom-width:3px;background:#0E1640;border-radius:9px;padding:6px 11px;font-family:var(--mono);font-size:14.5px;color:#fff}
+.chip:hover:not(:disabled){border-color:var(--led)}
+.chip.used{opacity:.35}
+.chip.okc{border-color:var(--ok)}.chip.badc{border-color:var(--bad)}
+.chip-lbl{font-family:var(--head);font-weight:600;color:var(--dim);font-size:15px;margin:0 0 6px}
+
+/* class diagram */
+.cd-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.cd{border:2px solid var(--paper);border-radius:6px;background:var(--paper);color:#151B3A;font-family:var(--mono);font-size:15px;overflow:hidden}
+.cd-name{background:#D9E0FF;text-align:center;font-weight:600;padding:8px;border-bottom:2px solid #151B3A}
+.cd-sec{min-height:70px;padding:6px 8px;border-bottom:2px solid #151B3A;cursor:pointer;position:relative}
+.cd-sec:last-child{border-bottom:0}
+.cd-sec.target{background:#EEF1FF;box-shadow:inset 0 0 0 3px var(--blue)}
+.cd-sec .ph{color:#7A86B8;font-family:var(--body);font-size:13.5px}
+.cd-item{display:flex;justify-content:space-between;gap:6px;padding:2px 4px;border-radius:4px}
+.cd-item button{border:0;background:transparent;color:#B3261E;font-size:13px}
+.cd-item.okd{background:rgba(59,224,138,.25)}.cd-item.badd{background:rgba(255,90,106,.25)}
+.cd-tabs{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.cd-tab{border:1.5px solid var(--edge);background:var(--bg-deep);border-radius:999px;padding:6px 14px;font-family:var(--head);font-weight:600;font-size:14px;color:var(--dim)}
+.cd-tab.sel{background:var(--blue);border-color:var(--blue);color:#fff}
+
+/* trace table */
+.tt{width:100%;border-collapse:separate;border-spacing:0;border:1.5px solid var(--edge);border-radius:12px;overflow:hidden;font-family:var(--mono);font-size:15px;margin:0 0 14px}
+.tt th{background:#0A1238;color:var(--dim);font-family:var(--head);font-weight:600;padding:7px 8px;text-align:center;font-size:14px}
+.tt td{border-top:1px solid var(--edge);padding:4px 6px;text-align:center;color:#DCE3FA}
+.tt td.ins{text-align:left;white-space:pre;color:#9DB0FF}
+.tt input{width:72px;background:#060B24;border:1.5px solid var(--edge);border-radius:6px;color:#fff;font-family:var(--mono);font-size:15px;padding:3px 6px;text-align:center}
+.tt input.okt{border-color:var(--ok);background:rgba(59,224,138,.12)}.tt input.badt{border-color:var(--bad);background:rgba(255,90,106,.12)}
+.tt .fixed{color:var(--faint)}
+.mem{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.memc{border:1.5px solid var(--edge);border-radius:10px;background:var(--paper);color:#151B3A;font-family:var(--mono);font-size:15px;padding:4px 10px;text-align:center;min-width:76px}
+.memc small{display:block;font-family:var(--body);font-size:12px;color:#5B6690}
+.memc.chg{background:#FFE8A3}
+.memc.hl{box-shadow:0 0 0 3px var(--gold)}
+
+/* assembly editor */
+.asm-ed{display:grid;gap:6px;margin:0 0 12px}
+.asm-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.asm-row .ad{font-family:var(--mono);color:#4A5894;width:44px;text-align:right}
+.asm-row select,.asm-row input{background:#060B24;border:1.5px solid var(--edge);border-radius:8px;color:#fff;font-family:var(--mono);font-size:15px;padding:6px 8px}
+.asm-row input{width:120px}
+.asm-row .del{border:1.5px solid var(--edge);background:transparent;border-radius:8px;color:var(--faint);padding:4px 10px}
+.asm-tools{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.runlog{background:#060B24;border:1.5px solid var(--edge);border-radius:12px;padding:10px 14px;font-family:var(--mono);font-size:14px;color:#DCE3FA;white-space:pre-wrap;margin:0 0 12px;max-height:260px;overflow:auto}
+.instr-ref{font-size:14px}
+
+/* knowledge base */
+.kb{background:#060B24;border:1.5px solid var(--edge);border-radius:12px;padding:8px 14px;font-family:var(--mono);font-size:14.5px;color:#DCE3FA;margin:0 0 14px;columns:2;column-gap:28px}
+.kb div{break-inside:avoid;white-space:pre;line-height:1.7}
+.kb .n{color:#4A5894;margin-right:8px}
+.kb div.hl{color:#fff;background:rgba(255,216,77,.16);border-radius:4px}
+.kb div.dimk{opacity:.45}
+.kb.one{columns:1}
+.witness{border-left:4px solid var(--gold);background:rgba(255,216,77,.08);padding:10px 14px;border-radius:0 10px 10px 0;margin:0 0 14px;font-size:16.5px}
+.build{display:grid;gap:8px;margin:0 0 12px}
+.brow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-family:var(--mono);font-size:15.5px;border:1.5px solid var(--edge);border-radius:10px;padding:8px 10px;background:#0A1238}
+.brow .slot{min-width:70px;border:1.5px dashed var(--led);border-radius:6px;padding:2px 8px;text-align:center;color:var(--led);cursor:pointer;background:transparent;font-family:var(--mono);font-size:15px}
+.brow .slot.filled{border-style:solid;color:#fff;background:var(--led-soft)}
+.brow .slot.open{box-shadow:0 0 0 3px var(--led-soft)}
+.brow.okr{border-color:var(--ok)}.brow.badr{border-color:var(--bad)}
+.ans-line{font-family:var(--mono);font-size:17px;border:1.5px solid var(--edge);border-radius:10px;padding:10px 14px;min-height:46px;background:#0A1238;margin:0 0 12px}
+.ans-line .v{color:var(--gold)}
+.steps{display:grid;gap:10px}
+.step{border:1.5px solid var(--edge);border-radius:12px;padding:10px 14px;background:var(--bg-deep)}
+.step .say{color:var(--dim);font-size:15.5px;margin:0 0 6px}
+.step .ask{font-size:16.5px;margin:0 0 8px}
+.step .opts{display:flex;gap:8px;flex-wrap:wrap}
+.step.done{border-color:var(--ok)}.step.missed{border-color:var(--bad)}
+.opt{border:1.5px solid var(--edge);border-bottom-width:3px;background:#0E1640;border-radius:9px;padding:6px 12px;font-family:var(--mono);font-size:14.5px;color:#fff}
+.opt.okc{border-color:var(--ok);background:rgba(59,224,138,.15)}.opt.badc{border-color:var(--bad);background:rgba(255,90,106,.15)}
+
+/* selfmark */
+textarea.ans{width:100%;min-height:110px;border:1.5px solid var(--edge);border-radius:12px;background:var(--bg-deep);color:#fff;font-family:var(--body);font-size:16px;padding:10px 12px;margin:0 0 10px;resize:vertical}
+.ms{border:1.5px solid var(--led);border-radius:12px;padding:12px 14px;margin:6px 0 0;background:var(--led-soft)}
+.ms h4{margin:0 0 8px;font-family:var(--head)}
+.ms label{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid rgba(255,255,255,.08);cursor:pointer}
+.ms label:first-of-type{border-top:0}
+.ms input{width:20px;height:20px;margin-top:2px;accent-color:var(--led);flex:none}
+
+/* learn */
+.learn-btn{background:transparent;border:1.5px dashed var(--faint);border-radius:10px;padding:8px 14px;font-size:15px;margin:0 0 16px;color:var(--dim)}
+.learn-btn:hover{border-color:var(--led);color:#fff}
+.learn-overlay{position:fixed;inset:0;background:rgba(3,6,20,.78);display:none;align-items:flex-start;justify-content:center;padding:58px 12px 30px;overflow:auto;z-index:50}
+.learn-overlay.show{display:flex}
+.learn-panel{max-width:760px;width:100%;padding:0 0 22px}
+.learn-header{display:flex;justify-content:space-between;align-items:center;padding:24px 26px 14px 30px;border-bottom:1px solid var(--edge)}
+.learn-title{font-family:var(--head);font-weight:700;font-size:22px;color:var(--led)}
+.learn-close{border:1.5px solid var(--edge);background:var(--bg-deep);border-radius:8px;width:36px;height:36px;font-size:16px;color:#fff}
+.learn-sec{padding:14px 30px 0}
+.learn-rule{border-left:4px solid var(--led);background:rgba(0,0,0,.2);padding:10px 14px;border-radius:0 10px 10px 0}
+.learn-h{font-family:var(--head);font-weight:600;font-size:18px;color:#fff;margin:18px 30px 0}
+.ltable{border-collapse:separate;border-spacing:0;width:100%;border:1.5px solid var(--edge);border-radius:12px;overflow:hidden;font-size:15.5px}
+.ltable th{background:#0A1238;color:var(--dim);text-align:left;padding:8px 12px;font-family:var(--head);font-weight:600}
+.ltable td{border-top:1px solid var(--edge);padding:7px 12px;vertical-align:top}
+.ltable td:first-child{font-family:var(--mono);color:var(--led);white-space:nowrap}
+.learn-steps{margin:6px 0 0;padding-left:22px}.learn-steps li{margin:5px 0}
+.learn-code{background:#060B24;border:1.5px solid var(--edge);border-radius:10px;padding:8px 12px;font-family:var(--mono);font-size:14.5px;white-space:pre;overflow-x:auto;margin-top:8px;color:#DCE3FA}
+
+/* actions + feedback */
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.btn{border:0;border-radius:999px;padding:11px 22px;font-size:17px;font-family:var(--head);font-weight:700}
+.btn-check{background:var(--led);color:#0B1230}
+.btn-check:disabled{background:#26326A;color:var(--faint);cursor:default}
+.btn-hint{background:transparent;border:1.5px solid var(--faint);color:var(--dim)}
+.btn-reset{background:transparent;border:1.5px solid var(--edge);color:var(--dim)}
+.btn-reset:disabled,.btn-hint:disabled{opacity:.4;cursor:default}
+.btn-run{border:0;border-radius:999px;padding:9px 18px;font-family:var(--head);font-weight:700;background:#26357A;color:#fff}
+.btn-run:hover{background:#34479E}
+.btn-next{background:#fff;color:#0B1230;margin-left:auto;display:none}.btn-next.show{display:inline-block;animation:bootup .4s}
+.hint-box{display:none;margin-top:14px;border-left:4px solid var(--gold);background:rgba(255,216,77,.1);border-radius:0 10px 10px 0;padding:10px 14px;font-size:16px}
+.hint-box.show{display:block}
+.feedback{display:none;margin-top:14px;border-radius:12px;padding:12px 16px;font-size:16px;border:1.5px solid}
+.feedback.show{display:block;animation:bootup .35s}
+.feedback.correct{background:rgba(59,224,138,.1);border-color:var(--ok)}
+.feedback.wrong{background:rgba(255,90,106,.1);border-color:var(--bad)}
+.feedback.retry{background:rgba(255,216,77,.1);border-color:var(--gold)}
+.feedback.info{background:rgba(255,255,255,.05);border-color:var(--faint)}
+.feedback code{color:#fff}
+
+/* results */
+.res-top{text-align:center;padding:34px 24px 10px}
+.res-score{font-family:var(--mono);font-weight:600;font-size:clamp(56px,10vw,84px);line-height:1;color:var(--gold);text-shadow:0 0 22px rgba(255,216,77,.45)}
+.res-score small{font-size:.45em;color:var(--faint);text-shadow:none}
+.res-msg{font-family:var(--head);font-weight:700;font-size:24px;margin:10px 0 0}
+.res-body{padding:18px 30px 28px}
+.breakdown{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:10px 0 20px}
+.bd{border:1.5px solid var(--lc);border-radius:14px;padding:10px;text-align:center;background:rgba(0,0,0,.15)}
+.bd-num{font-family:var(--mono);font-size:22px;font-weight:600;color:var(--lc)}
+.bd-lbl{font-family:var(--head);font-size:14px;color:var(--dim)}
+.review{display:grid;margin-bottom:20px}
+.ri{display:grid;grid-template-columns:14px 1fr auto;gap:12px;align-items:start;font-size:15px;border-bottom:1px solid var(--edge);padding:8px 0}
+.ri i{width:12px;height:12px;border-radius:3px;margin-top:5px;background:var(--lc)}
+.ri i.miss{background:#5a2a3a}.ri i.part{background:linear-gradient(90deg,var(--lc) 50%,#1E2A5E 50%)}
+.ri .m{font-family:var(--mono);color:var(--dim)}
+.res-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn-sec{border:1.5px solid var(--edge);background:var(--bg-deep);border-radius:999px;padding:14px;font-family:var(--head);font-weight:700;font-size:18px;color:#fff}
+.spark{position:fixed;width:8px;height:8px;border-radius:2px;z-index:60;pointer-events:none;animation:spark .9s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) rotate(200deg) scale(.2);opacity:0}}
+
+/* rush */
+.rush-bar{display:flex;align-items:center;gap:14px;margin:0 0 14px}
+.rush-time{font-family:var(--mono);font-size:30px;font-weight:600;color:var(--gold);min-width:90px}
+.rush-meter{flex:1;height:12px;border-radius:6px;background:#1E2A5E;overflow:hidden}
+.rush-meter i{display:block;height:100%;background:var(--gold);transition:width 1s linear}
+
+@media (max-width:760px){
+  .zones{grid-template-columns:1fr 1fr}.zones .zone:last-child{grid-column:1/-1}
+  .rules-row{grid-template-columns:1fr}
+  .banner{grid-template-columns:1fr}.banner img{max-width:320px;margin:0 auto}
+  .breakdown{grid-template-columns:1fr 1fr!important}
+  .q-body{padding:18px 14px 22px}.q-head{padding:20px 14px 12px}
+  .console{flex-wrap:wrap;gap:10px}.tabs{order:3;flex-basis:100%}
+  .learn-sec{padding:12px 16px 0}.learn-h{margin:16px 16px 0}
+  .res-body{padding:16px 14px 24px}
+  .par-cols,.cd-wrap{grid-template-columns:1fr}
+  .res-actions{grid-template-columns:1fr}
+  .code{font-size:13.5px}.kb{columns:1;font-size:14px}
+  .tt{font-size:13.5px}.tt input{width:58px;font-size:14px}
+  .prompt{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.par-cols>div,.cd-wrap>div{min-width:0}
+.par-line{max-width:100%}
+.kb{overflow-x:auto}.kb div{white-space:pre-wrap;overflow-wrap:anywhere}
+.ans-line{overflow-wrap:anywhere}
+
+</style>
+
+<meta name="description" content="Chapter 20 · Part 3: The Machine Room. Free revision and exam-style practice for Cambridge International A Level Computer Science 9618.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Computer Science Revision Hub">
+<meta property="og:title" content="The Machine Room – Chapter 20 · Part 3 · Low-Level and Imperative Programming">
+<meta property="og:description" content="Chapter 20 · Part 3: The Machine Room. Free revision and exam-style practice for Cambridge International A Level Computer Science 9618.">
+<meta property="og:url" content="https://draper1974.github.io/alevel-cs-revision/ch20-machine-room/">
+<meta property="og:image" content="https://draper1974.github.io/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://draper1974.github.io/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="https://draper1974.github.io/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="https://draper1974.github.io/apple-touch-icon.png">
+<style id="cshub-style">
+#cshub-bar,#cshub-bar *{all:revert;box-sizing:border-box}
+#cshub-bar{display:flex!important;align-items:center;gap:10px;position:relative;z-index:2147483000;margin:0;padding:0 14px;min-height:42px;
+  background:#16213a;color:#fff;font:600 14px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;border-bottom:1px solid rgba(255,255,255,.12)}
+#cshub-bar .cshub-a{color:#fff;text-decoration:none;padding:7px 10px;border-radius:8px;white-space:nowrap;font:inherit;display:inline-flex;align-items:center;gap:6px}
+#cshub-bar .cshub-a:hover,#cshub-bar .cshub-a:focus-visible{background:rgba(255,255,255,.14);outline:none}
+#cshub-bar .cshub-a:focus-visible{box-shadow:0 0 0 2px #FFD27A}
+#cshub-bar .cshub-mid{flex:1;min-width:0;text-align:center;color:#AEB8CC;font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cshub-bar .cshub-reset{background:none;border:0;cursor:pointer;color:#AEB8CC;font:500 13px/1.2 system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;padding:7px 8px;border-radius:8px;white-space:nowrap}
+#cshub-bar .cshub-reset:hover,#cshub-bar .cshub-reset:focus-visible{color:#fff;background:rgba(255,255,255,.14);outline:none}
+#cshub-bar .cshub-next{background:#2B4C8C}
+#cshub-bar .cshub-short{display:none}
+#cshub-bar .cshub-next>span{max-width:260px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:bottom}
+@media (max-width:640px){#cshub-bar .cshub-mid{display:none}#cshub-bar{justify-content:space-between;padding:0 8px;gap:4px}
+  #cshub-bar .cshub-next>span{max-width:120px}#cshub-bar .cshub-long{display:none}#cshub-bar .cshub-short{display:inline}}
+@media print{#cshub-bar{display:none!important}}
+</style>
+</head>
+<body>
+<nav id="cshub-bar" aria-label="Course navigation"><a class="cshub-a" href="../">← <span class="cshub-long">All chapters</span><span class="cshub-short">Chapters</span></a><span class="cshub-mid">A Level 9618 · Chapter 20 · Part 3 · The Machine Room</span><button class="cshub-reset" type="button">Reset<span class="cshub-long"> progress</span></button><a class="cshub-a cshub-next" href="../ch20-case-closed/" title="Next: Chapter 20 · Part 4 – Case Closed"><span><span class="cshub-long">Next: </span>Case Closed</span> →</a></nav>
+<script>window.CSHUB={"course": "alevel", "folder": "ch20-machine-room", "key": "machine-room-ch20-v1", "legacy": ["machine-room-20-1-v1"]};</script>
+
+<div id="screen-welcome" class="screen active"><div class="wrap">
+  <div class="title-block">
+    <div class="hero" id="hero"></div>
+    <h1>The Machine <span>Room</span></h1>
+    <p class="sub">A LEVEL COMPUTER SCIENCE 9618 · CHAPTER 20 · PART 3 · LOW-LEVEL AND IMPERATIVE PROGRAMMING</p>
+  </div>
+  <div class="module map">
+    <h2>Four rooms of the machine, then face the Chief Engineer</h2>
+    <div class="zones" id="zones"></div>
+    <div class="rules-row"><div class="rule"><b>Be the processor</b>Trace the code one instruction at a time.</div><div class="rule"><b>Write real code</b>Your programs run in a 9618 simulator – any working answer counts.</div><div class="rule"><b>Two tries</b>A wrong answer gives you one more go and a hint.</div></div>
+    <button class="btn-main" onclick="startRun(null)">Run the whole machine</button>
+    
+    <p class="foot" id="foot"></p>
+    <p class="foot" id="saved"></p>
+    <button class="reset-link" onclick="resetProgress()">Clear my saved progress</button>
+  </div>
+</div></div>
+<div id="screen-game" class="screen"><div class="wrap">
+  <div class="console">
+    <span class="qnum" id="q-counter"></span>
+    <div class="tabs" id="tabs"></div>
+    <span class="readout"><small>Score</small><span id="prog-score">00</span>/<span id="prog-total">00</span></span>
+    <button class="btn-exit" onclick="toMap()" aria-label="Back to the map">Map</button>
+  </div>
+  <div class="module">
+    <div class="q-head"><span class="q-level" id="q-level"><i></i><span></span></span><span class="q-type" id="q-type"></span></div>
+    <div class="q-body" id="q-body"></div>
+  </div>
+</div></div>
+<div id="screen-results" class="screen"><div class="wrap"><div class="module">
+  <div class="res-top"><div class="res-score" id="final-score"></div><div class="res-msg" id="grade-msg"></div></div>
+  <div class="res-body">
+    <div class="breakdown" id="breakdown"></div>
+    <div class="review" id="review"></div>
+    <div class="res-actions"><button class="btn-sec" onclick="replay()">Play again</button><button class="btn-main" onclick="toMap()">Back to the map</button></div>
+  </div>
+</div></div></div>
+
+<div class="learn-overlay" id="learn-overlay" onclick="if(event.target===this)closeLearn()"><div class="learn-panel module" id="learn-panel"></div></div>
+<script>
+const IMG = {"z1": "data:image/webp;base64,UklGRv4TAABXRUJQVlA4IPITAABwhACdASowAl4BPpVKoUwlpCOiIbJp6LASiU3cLeA5S61vf67vUSO+T/Lb3A7i/g/wX/XPn9yIO4OXf91/ePzT+Yn/A/4H9D/pvyN/TPsAfqn+sPYD8wH67fsn7yP+k/Yf3Qf5z1AP5j/peta9Ab9uPTj/bv4bP69/4P279sjVbPRv+D7h/9B0z/rhJZ9+P4PED8edQj8a/pO/JgD7qz6L/Heg+ll0Bv0P6HOff646dT2GC2isFMQfl6S7ZdQI0w/LqBGmH5dPPzSgK6vdgeVIy05OUJY5FsUM+6cFJ0ZacoWEUJwSYccrVAjTD8unuNel7T/uj8Xymi6O/p9aYtm2C4HbsJWKu4/2wKYg/L0ly1wTgGmnuFm4sRIJC0xNrZhkDJVxLtvGYxzanAvDL7LqBGmH5a4R0ggfxdywZx6ZudzUhZuNN2F5cnfLayvnDZMpty9JdsuoET/mf3jNe4ijbGV0C6U3j2YDa3lhy9yA7xIMLEBsJywj8uoEaYfjlG80N/8gxgSB0e3QwWFsE2+JNnbYTPJZ6ic07mBqQXVbxxrsT25TJyJwk8+aG9l6S7Za4R660ktioUlijn0D/IjoGc/2onaQYaXjwvAsgrBTEH5ejCVAxt85Y+X15QCbxn6/ZYtAq8idcTspph+XUBeHvDqeIC/c/9qK4t3P/P0Y1QE9LVQVsPr1lNLTwn4hiFPYAupnPzltgq4KYg/L0lxbP0ZmP/I3PB29JXoZzfaqgdIawbci+EewbLouRmH2XlV/IK6sNgKA6iuh9rsG4BPrKaYfl1ATzm7vBBAiMvdOcwC513QaAjiWLM05U3w1NP3iWbOoqGKIMKzh3a618TlVBjMVPvdkRh1FnLp9J2/eWB+XUCNLUBvdDCkkvHhpaLKHcZ8KYMSKxo3AWMY3YHlQ28OwsQaeanFVXqSqJWU3TtDd1t+t1pdT2Ooz6FpTwqj2DZdQI0w+H7CSUelmbDy2JtCyF0oe5IvOVvotxKq/kUe6ZFc7NPXIq9bQNws4EYsaYJmBW8xEKqtHsvSXbLp7kyUgFSPHUKbC97YW1tdChO6SOQiS+8KpPPs5vciSrQxeYX6M8CBciVbbIfb4CWOuMahvZeku2OUd6uD/nBPvli1EOctwV/WaYneWYJ5jK9QEue4YnrcGkiSJVWj2XpLtl09yZHgEhf8ls4/0uWj/5MUFURxWyUX2n5HvVn+sQ6cQqN0CLtl1AjTC9cDlapsO3nJqJ3TBzRDPMGrwj94zlgpiD8vRhKt0mFQEau/fhnNQphzQnCy4lfyrseFfwQ2BE3w5tgUxB+XpLlrgOVQJGETm+MDpLtmVJ4svSXbLqAmn6XQEuBxNiJVbgERHqyvVnI9IWGYzfjqXw+iI9WW4BERz20s3kZ1sqgRph+XUCNMPy6gRsd+Xtl6S7NAA/v5WEAAAAH49OMJfQlqHPYhYDxfPxalmpCaCio78OgWAZOnJMOl/S5soKCNzXqM8UmzQeaz3Ykk/fE17UKsjnBbN7bcIrUSB93Sn258G16Jo3JQwqIbS9Ebah8cUlQfWJ8NYPOfGvAJUVN/9mi3fRAVRzxE6h3f7BLv7nnEc4yKJqacJyT8mEHuLb07CfyZON4ovf4HTQQ5YlFyYetF/QCDCkMbcbQ3wtWHc27Y6AOFDojMRVlSe9wWaB1CyOFALkD6o6smshsKmp/JpmDXgUwRh9mOhrtTxs3E60pZzenViinBHej7/AiGCHWqaRmbc/xVSebd7zz1/kYJlWusxvzNnE3r0t1zh1hoyaqXrSJM70javaClzEhOB4JDptb9fFaAO11Jw2EOXbFAGSUeEBN7o/5y/zhoQwam/3gYMMhl/KtqnLZGIpiP7pPZYaaaObioBoeBdEZUcoErA3dBCKemP1lFTnxVGRzH+7AiMrefd7UZeRH+Sp7HDsV2FgHRy7g5+aryZ8vEHB/aWwFeMJtYhK7LOekHWY/tv+keAmGuZ9MKz/ynbB5tx4C8ABXbJj6VVyGE3gvefLMDM7dEXzSu6yazWjtqKsAsdB89r5VVAGWJj2JVt11KxThYzFrztNnvVAl4O/O0at/zqV+ZxzVHxzhg1jK44GzmRY9kJas23zjPAP7zDwgB4wcHOZMA/koiUSh/3vlBcqZU5Hw/TrgcePSZpoCmk+ATHQeZ2aQ1GVk1lAOEJiWOlUziX752UJTxkQTdb9NNysA6PHMLGi+g/SAZtKnT/dWqMvPPuocBrMLuXyLcGy+4RIbw5LoN8moy9eX4xy2WegwbLiObnvXLC8fVAq8MgkPKVYexxatmvBehD7Xg8M5hTq/l4ZuPInXI61m/xnB1VUqwFWLp4VYK4oudyB+05bC3pMOq3WzZLAL8gXtNCJBAtgA8PV1bkeKbTWaSqdWGhpdccfNRBSlGVSSMthJ8P85X2FMbZDuTsjhoDvbk4yWEIEjGNCmlwHd2mOewct5MOH+FDRld7R9We6XuyF7pYHh5keySTvBK3v/o6PWMFCiaPxmJiWg7AbMlOzg+ZjtXSiHptV7RYOUY42q9S23iD9FG2g96A8UigBLDVIKY0LQvlOX66T5ZRFKnyNmMy2bCJnbSR26Ts+EuYdN4D7dEFK8vaOy6PExo4mrs8n//5gLMNLQSOqmK5Gabgjd7mXZI8H+aKnnE8DsuIp12asGgYWyLoS+c6h/p5kqR4Roasq5UiOKNj7RZprygEAAEIlYFrW+0di3o7R5/nRba9qeAb37/B3xp+VjiUrgthEpJhjqXiNj3+UwTL4jatVKLPwSCA+z5I+rIDvxirMCc0c07r4pAs69YFNwcqGmlHYJvEd31xf0gumPEd30z7qM13SMVQVyJHv0XhT0w8n1Adwh5v8FTHJOSHbs8BNSapNXOQC/qtaGptTVxpVE8JelDJBhrULtB55H5ycpGk9hqWaj1Z/E84RRck2l2RtjqHEV12HTnXEACLZII1OryfvxZdND3VRhjIJvFD6c3InI6A7qmgzAA1MxuY7IwRkv0V+7OaiNVPvBq0QxhbUzrdv0z9a1Id9IFXg7DDhdwqbbYEuisD8k/JoijRWG/WPrCz5h+wTmCBZluZcFoZaMrwBCUuTIPiQ4hDPkmwtmnDR2BhCuLfO6ZY6xnONekM/Dn+EEQhHkGRRCkhHh9qLCGCsAJgh1XkVWq1FgBbC7SCsnIoKIAVp1o0d6CCX9SzAaNYAeHAiLLU/f7epAvFlpTR8XA14zY/RNHzyZfHc8FVE2vC1ODnlcTlcN/3IAGPjLjHJu4MQ4Vm4ifLpoVObL6mqnDfOwjQ7hOJqXwk/trZ2A9OjAmLj7b968KNbir5Bgz39xx7erTuw/qVkPvMQoWSXnQhOewMc8Gz+sDCP7H4j//WM/xi++xQDu/2S8HgdYl0GlCJKVurPaOvrpHOjoyuAzgmOaSuKWuXCo+yJbIf1/VtA4YueX6GO572Ocp6KitRtxB+TYU0UVV/kR7fJFdmooyp6vrFYgfP2vtkV9RqVcqJCk2OV+igXRtdjVRFp8SbBcruRpzyRP8wDCV2qGhnb5dGt96Zen74JPxbq4XnGP2JnPTU142Z2nHywxasii39h/5uUyTdBDgGOigy0ULBgeENRDIY0nzZHB4futYux4Mp0GWi3OW9twQDojg/3BpMfTHXwR+Drv3ccAyuS3b4t7q+kXMBxSGUc2RzatKyp8oLIuwzI0XVO3T4DW8M5xsogja6VpA8rUYX+JqeR8BYfGXIUQ9F0/++wlvuWuLMAWVcSeJAfdNIZq6CCMl9kshBbnQpUZGpgKPf8aUX48EWCA79NfWiDd3Up94E2VMw2pLJ2Wv6fIflM353MAmc7gbHnX30C3jOaW7o14FH918V7yorW0Mrw7r+jRBI3Ywg+yZ3y50OzCpacv0zCXKSFnsAnc9CEMqhvO8HOY4N8Jfog8du1p3smvgjCTN3/YEIm2cp09R7i2TsHdQQA9L0oNIwarvWlt4CorlOYuD8ZnXOaUq4cNxCLBLrhRqFPIC9WJYF8IlQ6gxYoPjYO49WQdRlroloFumwLjz8om5U/vnUwMe0tMkXXI5pCasaNGdrYRdtZ79bc4dRnVg8W5+ueNsNHZtMlUo7hV/JvWb7xAdgQnvEvwFEN0FQ4IyVoCTtdxxyAKjOM0glECfYoNZt5h30LPwGMEygVspgg53MBLCIwd6mj9Sh6buolZT1wTAPMBdkfTNodJSjAUFvnMEspx5yFjoT6Bmt3JYzEfutEr0wQ83HdJwrAtm7Es1XO38WC6rvotRm/wLbuo/SeTgIZ+h5SFAB5xBDoxdUY5y3AeS2ceomP7TLCR8d/niQfPRc3vZjt+ybLEZAsQ6pQoVneytrUg9RODEn0kf8pjFKXRRZbKNNw3kJM37UDfU1EdF5Na5irSlG2h/X5QswBVObzAnVPdhE2HlPF49i3fca27awbbM+dTRQ+nYzPvaY+VgEmMy+qf/g+v6hfLIDInwYDZGIvz7RncQcFrUJdn5OwKdLWnJtPxUlZJxkeTRBkkFERlPoQ+6M/BvdsdK/bdwFFXkaz2LWlPXNvEUgaRwagawJbcTpsmiRtTouDjY35VPYmCyHSC/V8a86HDWZ4rb6Sz4PloDPjFkSZQCBqIJYHqNSogmeDbrlqQj9YfFvVzism0Lbqy6Tct/Mrqez1tPGWmOvxQoEszvv1xg2cECDYgQ6PFDerxMtDeKEh6TCyvkX1mI8Ma1HHGnN0NLklrYjZlmus3K2nh3APyJ8l2nUVYxJ/MJpSwwwkeGvoACLxAHPDYorhNrtBo6cy8DckWkjsiBgn4XBBcF6EH/8H3dY86lrXFxUGHU7surGimtv+PmpwSmziZcruRPmfWlZxjoqLlLAD+wiO95Ef/vW+fsCcE3ehgA3wfHMXYvUeEj34QZB1GywqnULFeLbrxZkSnGXpT0nLaVE0dkXThsFIol2SZQ7UW53bLm5ejJ6tJp/0p/nOcqj1FFYVwJXoIhVRwj/5z/Ctt+cXei1BEDoIQ030CL/D/gupW8rbv4ky9hojddXCHmTnsayq8p9TGiIHw33jkiWNUadUHGmN9RGXr86xolQqyxVDDHffpsWcZ+fZ8aNN1iYpEw9cs7i1GQ2Asp9akN25CMUMwVJf8EZQB5vKJKbmzrG66QvTJIGrDD5Xj34qLbdR2XLKEI1sLrh3RaF80Ud/YNzkpFE5h/MNA32LYzPqJwuSQjT9gszhabA7ENgE8GepR+bLZ+odk+kARwtvQcI6sr/Bz+/UbYQ/BmhSdVyszEEUvsQbU0C3HaKi2kABe8lC6iz/y6tYGQe7aWUlE/sEHO2qqhCe2BHaQlBgihK/iLUzjtgQwgAK8HFKBY1xAlJL5ebGj7CTgQRGfMaFjPiZOsn8NflLDBYWlwmjoTTjoa70PK1y6yy5gZeKbwnbLua94r4cL+5WVS+WO1nKtyySzloE9fbqKaDQP8bx/lLiX8JYv6HEZCaGNCeXcFFG0AUfS+ZXU0lp4jrM6jW/9OOOrefT/uoPrc7mF+hw5BhmPywtB0elntb0ZEnXm9YNf6/+hEjVgBT5/0aR051aLIsURxdzKguTomalG212A8EKxrX29qMOxaLNA0j12+wolyytvcSR+f8NYRYvYRUBh7ta/AAVa0CRtd20bDKA2zyJgkvU1CWQiX9uctZ6bPRLdnNCpfujX2ydb0zdRwhUBDeaQVUfcoZadBX5PJXGczBuCOsvy4ukSQYYAZYJ71HLeeXbEM7ReYRhnh62SDwRIqrLHtVLyElfJDEkJ7m/bCh1os7B8Jtx87b2/UmF+J35XROK4XJaoIPpwB2t60Piqqp8sgTh/PkQqfVnNFNJo3f/4r/VT4rv6Art5oCvNYbRObOp4SbwkWogt7ZK3VN2915b6ej3PCVHQ7nsvYeNTfB2OkDYHxf3JlXQlL5xzFpHZOBBZTs/myjmcRb327ZNtJQX/CznjGVJR/EeAAJEHNPKNq13j+rI4+5iSLI/YuPsnk7ZQk+1E8Jj+7/CrXeXIOzuGohAk836XxhuSdBZWhqXRM93LT85g+kqeYOMnQltTVsaJhKG/6pxZ/AoR+fNHM9OXydXylQq6vPwLRhF9Gh/MK+joGwjDapelf30ghG6ARS6lWBHzT9hgSLJv5YiKcmtWbL514H++DaDK2DzWC8WnFjIlA4M3EDf+GDr0bIX17PiSQ/8q6+S1Wud0bDk/zicmZ7xLtGcBJHAjXRj2CZlgYyKKOvyAPnfVg3g/mNfPHt0joi9tqsa2BwCdVjWxnp/Ns2cpkZvU6vE4CPc2pza5HR+b+0DnZGL9d5OAjo7Lam/w4Bc3iVsVhFJWRj4nzjvZtDmMMigGocudHNMAnbwlUWPSVA2zKWiqfPG1gCS/Qj0I6CapjLcncUXBk0LgsCDbAbdIvVsX4ATErpGSJvDh9FyGZOl2+vTUzvysxS6lrKKvWrARnzQjd+Td5DJ1bFVhZWiLcjl/eimUDZoc1Wthbb0ftfT7PVwuqvgckSnf4h5i/AdLzQ+jAdtwYXgQRBOcrP98m10Ks/slDlj7sF46ZpoAoAPQMEPAdWhOW/QxcPs89WWwCRa9jXojT/0Oql1AoAxihkRN+nf7OkR6DtTQzuZ6infc7+bvfr2sxyE3BIUdT61V8IKASIiK06ROOazq2qNh3oEU07TEKEe8GSWjOqpMvdIskruRWC/jn9EV4YX5KMi0+jEBj5GSGXZBUQxq3zq3I/EA+Pp2s//x1xXmo41/Ef1eGSUqEsuhWmirgnKwezRDe9Rjl1tf4oDDNX22G49V5MjRV3BwAAAAAAAAA=", "z2": "data:image/webp;base64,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", "z3": "data:image/webp;base64,UklGRlgiAABXRUJQVlA4IEwiAACQqwCdASowAl4BPpVKoUqlpKcho1Lq+OASiU3bmM7/l18A1r/y+vL+JPdp7jHf7mLDwY1/qu5Jj/1f+H/xv7R/1f9r/nH5J7rfKvif+zfPvgR9+5T/Xj+O+1r5gf7z/U/ml/WfpT+N/7B/ZP3//nn2C/pd/ef7N+RXxpetv+Y/+X+4ew/+P/z7/pf1f9//mC/23+0/oHud/7fqB/4L+zddJ+5XsD/zn/Tf///5+2V+53w5/tJ+1/uY/7j/760R5o/1XaB/V/6H/VfAt9F/kP53/Uv3h0SP4d9sPaP7CfGP+q72fed/lf2H/Ae4F+Mfxb/K/0X92PPL/HO6Azb/Pf2L+QewF6p/OP1o9rX5j/R+gv/B6gP/U9NfEhjk89/S8+d/5H1JP7r6RxHCiQ9Eh6JD0SHokPRIeiQ9Eh6JDth3KCN70oG9S33+A32aqyo65EY3u+Ld8W74r0Nq2K1pdrnLEfIuNqMk9VDNiL9HZj/KbwJUTAlcrpDwHLDKRu+Ld8W74txTAejrFeJpJW7dQ27dIyHsNxZ0U3cvOPcv5u3ICB+E+sxbP7nGyzCMlXT9XSU8IYTYWJ6mYJb7/Ab+A38BFIGWvtlP9gwqt8EzGifulGTrroTvPPQCmHtk4fVNCIS/6rvztDg9BrjSNwkbsv1PFbENcwjEFUC1EMoiTU6e5fQeTVqnv8Bv4DfvT1Do+hB9fiKWIi9xo3cze6IPxRb9bv7/r2VxNB+pH98KmSfWecWzrBiAO3GBYa0/RyBLTUA0UFwDWcvr2IbNJavSFdV5v3lh585tQdXAk/mawStXyk43hvgWU/wG/gNtMuWaIG86fng4RtlYHVhx/0HB+XQD6CzaK7vxc4hhehNyrtryU42FocyrNo8Q1JGZmvNuNdyKlP+tnnNLsvzudIdCpXro3hxY4xNzlh9/Fm9/gIpAj95laJ1jyrsCputF8VjU4AmK0+6PKem/9Lf2HL3N6pCKxqimC/ANjcVJ68tUDWeOkLc3DpNUpkl9wJabWd9vbwIpAlGxEAkBuCjSrr0Uoje0JYLXFnHnVwBqyygcYrxi8F39lM2YM26zW/L+9PUPDmMFmGQgxTcXgRhbTakCuKAigj1yfNuqw8zMY3wvBUPNMq1ZkKBKQ2IJTfhE3WgtAJPPdplxWlkKv88Y9zDBEZm9Taw219ybEVoMa88XoXec1x73STl1wzCXXtJnnTo3/ufzyV7q3xwBKaLJK+ks5cKewwETdaC0AbyNvq/TvQgDeQbEZdmRgMSblHcGlwIpAhUiAXKY0VqN+lbGevsqPYvNumSquGYnyCE+728GvHy7U38jhGuj4TYihMrVhfb4JEsr9bVFekxW7TjHOi2hgcJRzzihSINX3V4cWA7pzZoQR8PwmA6AIpAhUiBs2p7tMuM0bvC1oIdPAdqJJXoAlOTGxJ5zEEewk3vseqTpnIhBGgcJegsygKz1SdU97dflOblTfq9ijlcVibYo1MV6yjjXovfT8C23qyxggWwrjBwxkWpCIywUt5ZJwEX/qIglN9gVLh3BjiNMJKHQARfdCqLaosy6eeeLDRyuSroywL7gIP44sml6gJf3fCYDn6enWKm0mLhuT8RJ/dpd/tPx/25sJbNwdhpKsamWQwiGDWoWl1SwZnQepEgEXE7d8ZJ1ee9IiWyO1QukXTd6Ym+IMcixhJIHFDAKgou9cyB1MDJRgaiUI3Uv9NaEZApzhjDFelYeSjDFQc5f/UgHtL7SupatLrFE4bx5MssZ3Fv4DfwG/gG+YzOA35j4rmSvdAM1Xa6Jy6E6TO5OIr4P8pL5SXykvlJfKS+VZq3Fu+Ld8W74t3xbvitAAP79fQAAAAAA1q6ZvU/0buBLLZ0xO+dziF2WBKeAi33Yw9q8Ibi9mSBMGAb1k42sdcuyK3fVKTg2M4y4FzwYQMYscFu6IBiME+YHZEc90EUPCgMtgy9JLQtHHW9P4BPRpAHWD+i52FzKNs05e70shFCB8e2Ha19EIgABas19RQaGUHCkBoJqH/HV+zQKsDUGJooGmdr3nrMEDRh+d1SXNAI6pyDRLwH9zwU5//TaFkVVSuSGHVoRTPoCUmD8LFovKdAsK/Lo0he+DTBfIJAEdn/X+ar55WWlN/taMLPWOeWebruOTYshbb9o+Dva8q4//722NopwHnIPxUUHJH7gWnwVyWop4iAUwxn7OLUjeerRyh2ckWsh9Ib2q7S4mB/T1ji+jMwHsUcsqtyeVH11qGudm84f1Ypi/xudfQ8UpIlf15QSXiyF1OMxH9B8NwtEa2YQrwPkA0ha7L3OHGdTElmVlzuK7Knu34O1F/cxwZOk4sERJNyCmPn3sxtBxELlHUiF+2KmL2PNXzlUxz4npPoJ/XAAEn5KZmK+8OuNhZTJ7bywFm/mtaSGKPf6fiqilawH3RZAVVB1Pn/b58zb/2EicYN46a7GbUdZS2JDL30VWWZXfaNUkFY12B4uDlWTYP0DLyfKlOi4arcM+FPxH39wwV/COhy9OWR7R4VGbxz/a/yZKUE/aDHqhTzPel4+b+fesJpmIAe2iPepnBaISITIMGY7/ClHdczE9GzBw+1mMQXDrDOYoxhci83eWCfnJ1D6r5EbvdOvX0VqNBK5SB5GbY8V+MrNnRUrtslp8D6qiCcqcsIMhoQtyHt0Dcsj34oxiZzVHlwrEi3z6Gq2Kxr7YImUtjHONEmS/WhVQMZYi1O5NKDHHVm61fq7GyQfd7LfKv4Dx9xcMBf2FwZKzzllKOui1f/Cp6rI76/rqxZJEr/F2oRPi4WOLJ7Vf6DltS43GCreWQTB8EEzFxfE6343QJWHYy6H69nl8tsvly1OyVMRxb48JIdhRsJO5LH/LrT9IgdF39WNf2lnG07Qsd38MKpgNjknz+hMLMPIRs08vFYiqiSRGIieQAVSuHluBwFgtIG1gs+mqTQ7arA11SqhwJEkw3BpH9dT+RJYKbNhbRHS1iTgAwpnuIaVKvqqHoN0zw8O0BGl9MyQjH+m91/xe5cLLYHvnimMLu/Sc8N/3wOIxM6rgnRMxhf4p2WKR384BuYLF9s0Ze94qeRCwQkeOQJHISLaDVnAKXgOYrDu67Hr8dHq1u8bo3PimsM8WTABh6T6DeevgREN+OOQWqrr10J1OvGSGwpImx6/hty9m3B9vpTJLNsQGkMs7FMNyZkpqVl5SPsKuOVY1U/VmSy7NG5h6bTX4skqxA8D8uhwpow65uAQOYB2je4DWzb8ijhGw8BtIVRiAMvjX8BWPrrPS2OIf2PBe1vgjzrKgvj+29dHjeLxUzWYLygIQ47FOiJ+rIdtqHsMCQCCvZtX54EE4yimBsnbu3yHl8ZFYopNnFADo1VHzmP1YckrbO4xNbawc/CyU7nz/1HxRlYNAVoRxGubLV3LA0Z5UzA5m+WJ8bFWovoh1QtTmWiwxNjaMxunqVhw28a+JAxuPQ2MO1pIRAaYrPDXjl/v7RncuDTH7pXQU16l6KvCkodn7j0cmI4ZDEqnzycdefEvd8VD3rtQPQwcKe9B8pbH2iSebgEPC6MddFweYkz4HRXVn9ucJc2R1H88UaOh5pKIfVo8WrqaJFLctYnN5g9sYyvfZvFIbt7HzM5XddhWq4p3jTdDbXb/rh0eMPoENX0cfnY8d+c5dPkj1jkgUgtejt9koRravnDn8tlaxqXlXbW0/N6WZTEEyhZqLnxQ38nII0gtDw7aoJmy+t+EMXhlsvx6QaU0bU2oQUe35KHbDFDWuTyct9RgaNnpvIT5eXx726tsHqQ2nG/UAa7pqsmMoMufI40N6Zqhg8ml12Nyin2f+b7HQ5MdL2CA4YWr0AAGsIHy9JEfqOIZT/hnnaMY9yzIGVlCPSIXm4npFFhuNoHDhtx3lTBfp04ibCdElBMB7HWB5d13yE6JSs1rK0lYw8Ros+JX3PmHdkVf1UYiZtCtOqzKXMprg15XfJ9//3ZZnqIyObHcpTCq63RfTky9DCMaLVcYcFYwJsSN78SD0LMTG3RC6LFvd8HPr5pB+Zn1n3TBaD4V0M7RZBduGGM3Spc9fwo+53+rZFAzx98USNyKrovtIhMQr+qq3o+eETrO88Qu4pH/QFeNabszSz03zJIQY7uRBqZ9CPKzdI/cXcxuGzJc3yqDbR+wPGCAXWgJEDqMY3CWtsDWmveNe+NVIg9l9I+mLIb5An5r+j3ZKImty5xoGCPcjx16lnRP7v8XEZfjScdwPNUb1CRx+VjO2EuYyIK4FDpjbRsmq/Kgx3tSTgyifeDTb/pDzg6wokI+lL0rX4owmYUrR3ruDi5+PY9Rjc/OO075gce8ta8WMCKUFdFMYRpMq8W20Kzcqza3oXvgwAnKzVV6Nbw7VHMMTM4mlFObTMTS+wnn139bNoaB3HngytYS3bPc0bxn8dz6LYXRoIJF7dCJCQuiD4WS7/3GqcqRpKX2G2SU5Ldh7CsDKTz2fu9a/tneZau1GANqC8YC2kcb2P7McDo/tIw56q3kmCYOMS3YAuFABPEmviw4RlAtXputNyHMZaybFfFb6O8fDFBFqnHnT+7cvbaOTuMDF4pPKDXSM+tEl0WvTLHdw5n3XprfbJXAgxU+ws2S+GGT/JbUHZSa5idYaG8zF3yidoTM7hQyw9FEPvMVj5whn5tQ53bgb2n2oh5xIMkrQgBm0b/ps39hVrTuafD0JqWhNLmJ5QrKCP7SXydpQZwQ+jKBmvjljiRBrRftlKAWnbnqO3Vnv7KNWpJ0B71pZW2b05YoEvl0lVDI9S15IQ3w8lezfg5rRjEU07xk3n7fpiD2aNHet6DwDFquuoWlTM88Fp1OFwYfXvGTUtmynvQRd5558rpidB120gOuFXEXF63Ce0iTLsOepyHirnLkWX9Qy0fjg70xG6xV6RQ10EFTYy1GSb4xZx0RVy8s8kN3klgUwxwk/NrlTzqWqmx8Ui+ZxpLaAbTVNEY4WGSTQy/mG4CVUoiL0v7d3bJa8TvkBpFjSWRSKRBDkUSOHm6Jq9cRPhd0RgnILCjQLl4gD73BTXFJGfX7XFvoWpohkbQVETRW+tn0Z4ti0O51LbntjVheJWcBfoMGUPIf5ZdmIgFqoekfwlvilxA0jt99zAGAlAPNZvqoY0TXtWeRFl+kztMtdmNRD9d5N/yd0RjOClGYX9BYB/esFDt7vU1QyzlmWGATkGZsOQBvZASMyy8psZ8McKICNDYmvJDjN+W+FTCf9DY79WECr7MY340Z1af7+mkaDIN90IKmTJgLnVnYQyiGyiSG70Y8YrV7NoS1eD5J1Ldt63Z8ukzg2WcpqrFAOHGlpT4F7BPtRr3/s3EOhGi5vwVTeW1BMQk8hlldgFeT5pF5vgqIeWorHEl/O+Ej2VRt9XPPCoebZfkrQud4tw1S+tTH04mD1mTBQw4bePQL2AjVJfIA3FKkNGp2SMMpH8T1oYlnHqm0lJY30/aRsDtakMeG/DO5VS4pkRPau975DTRJ1txnO2CFld6+PopaZ4MJU0H+DgS0HGeHrnW3FaTRGs9uLElv6ruFwYmc24yurAu6BiRGIKE5PcwdhpNEi0jUMo2C2LDE+BWuLa43Q7w9wmAvuZQrvDw84n9Yw6WuWQTx23ZALmP7pplXPTQEDA8KNrRjOGwY27yjgFVu6P2H0qyiCb1m9/n/OKicnxJyMT4Vxy15F9hSGdlhxIb6EaCp/AGaP5ksQQORgOJm5Ag2NuqtgaP2HM6th3kKp/s+57dTG0veTbMC9Dt5EZOU1AjQcG3TSw6de1U64qGBSXlmGbNjXEVsdg2kFAHuJxceyY7ohPVDSNXAVI/48nu5OuJnshCl4t68KeGfdkGkuUOkgVvo0HDJiYAgqQ2aEvCYhtHZJ5UdtytCJCYgldyVNU1W19ca6DiIBhZuX7zC9BLx+ZHG9gwEWdLEV1rD4rmI1PBJhgx3v+OCtLlncDO9ElXkcd7aKM9Q4s21LtgqEOUWMtvDSfFyJxmHhQOLkrgaI6Idf/zMuP3WVwDZQA2H1HLLKPB1QOkNXNRPSMJmmXBdxo1dHYR84rtqaBP7pjAW+aAqW1Mms9YzS1tZ/unsS/BObQqXLuaVRdgbzVi8Kdq/G4VVd5H9nlF8IpCyaIKH+XJQp4SFdo+AODEFhU/g0ItrZU4U+9f6XVC9jSNLPADwutzOrXaACPuQP08dVgvu/7wHQ1UrV4oswvB4+hO+g0I0a94OVAH0Rs1XJyJutsOjbPSU4uP9g+phbSl6B0qCjvC/74JyfO26kO/h+Y0/9p9yzE0cFKSZ6c7qvomcy9dIxrP70S64aSETfxaohb51ufAE8dADVRdHjW+YabC56Be2t1ZQxy51TE8DGZI7ORlBOdgRxbIt0fgSDiS/uwV0F/O86arnlEyCecT1uRaaCMT96iWBmvn44uiQfcnRa+fV3Xng6KPE+TSb1Pswvtng6NRTOIhpJj3SxKR6kjilFXHUPjLDC3/XgV39dgvJw3xox1F09dQdtvaSJOJgwEOD4tf6fgOpovsOqA7XcyaRLtMYbKqNe0j/BoasMhOwbpFRXOvmJSeBJCC+qnY8SsMG8xzxlrfl7YRrnIAx3i1hBqhkNftWE89fv6TdAxM+6sm5x7ONJ7jQ3oDpoIUlJI4/KxnbCri+5+gQJXXX3MBA3ZrakO1FHtAERZvKXDrSYLLiOTRqL5SzM2VMI6EyDB+2XeRgbkcVt1e76LkUSkLtGcmHkMSvOuxToMUIsXIA8hWbTFFwd+veJ2Na6DiagzD0y+IcLLBgJpSVSjfqMchDKn7yFt8H45PUD3FeQrn+txsMzJtYRgXfS1P7K9PRP+J9jc47csm8B0/YN9Gpp6Cam9WWThJDsKMp/w5x28Hszd8mn07ncIjETUDez7s58ftqZUuzi7u4oRTrfgl+fexgr46+rlCAfOrzpUHgsvEH3eg8LhPC0EL4krsjIB19wVhiijvTzE/rgODRDd6a/PiUafqGD0J47+PA8QMRk3AWNEzvk1HqP+hazso7wJwyRrFc5FTiPGLsdzk+CiGZGx8gz7CVaACxMrBd3j2yyX6xiUF0JgjUgfCPE6TpDLob4FY6XyEuI+fPjZg0gs0xPl3qA9A+O/QS+NwI3ypoLGzJ3aZIwBFNs3D075zDp256IhZd9cHO4iz7utmpIY5c63jOCXkU1lAJHjsXaDNqKirbZbfDgmZOyWi/eNPQsTok3pYxnmJZ147Db4owoLpeNQoXwfOIVE9czJi1jQq3c5QoBvzvsRuX3jk8+weT/VimqncIZDjYp7KWDqVTOU28k/GjB1dEeK6oZAG9oKCnX4bPfKPabBB0Rm0xzBDAtSoLl0oFfeS7Tlgmoe5T4lDdSq4qzn2OGPc77lIjo+Qed27bozxfXfnGqJIrSky908AwvrcS88WBPyuqVhjilN1TPf7lBj5Fz3WNdYX6IdLf4EHaxpwh4lUw8Wkg3i5YndsICrknzLdBz5qTX7THV7SgPvaOzq+hX462LEMMG33RRoYE9dVZGoduvq/Kbl1cvtmM0nYjJi+cmkMzMCGJ6SJtM4//HH0xpuPWmf+RTwATY0iUxMzlh+Eru0iV3Ao8N70Bz7l1O3d/eiTlk0ya7VcPKbCKmylzqxA8IoxVFbLGukFu9sm1RAN589VLDJhEyBeXRSFunB4rOkkSJOEXgKV3wzA6F+glX/o7dSsz9kD9CFiwILqGqqoomg36kKiVP8mMHRNIq7t4DyM8KFBZ+1HvTs5dpQAtYq/eldWcyn6pJohNvNsL4dWVTcGFFeuwYJ0jz/hDEQO54Wi4BYt+KyzCP48Mr11UpAXAyYSL9AAYCCbzYC++dUgTzRLZTHbk99McGb2L0qD8M28kw2vbB44HbVPmD9gRkKLmUlOMZbF53DMntoLwJ9HnHVP6TCaCHRcnFm+oE1QfDB3senAz9hK3BOrtdH6JzCmBahzDLk8wN+xs/E39my5F14nV9foNfxljFCvjP6X6swxrJTdt94tEyRFaJs1Gv3Cu4NBuEvK08IC3uJi39/5Er45RVT2RZqrRLe9U+H/xRtSxf1l08xZ5vtDNw7MhcTTIUknnVTxiSe5wMdcHwkcPThu8OWaqFIOM12cbPF/OAt5J5TPEwAgvSxKLHkI77s4CLXrX7XD8Hlu9ErJLW39j8D99QRskT0jQzYhR2MrA0HF6DQGG8B318vkOIyLHeDRRTf4zcfmoEMzD+F+jAalwtsszRSxTq0ePhf+uZXZkuepESMv16XNCyM2Ba0drXA1WId6v72BCSVQiqW615mfBa2xPcSEOeCYjxkWj7DQMkDJK0mqL13hkMhsl8yAQdVJUZjHvrHwLtG95Mpm8Tg6aYlSvoYryL92M/3KuPuW20TJSqvjX/VDVZdLINzxNJvKjD+ITl7O6lwMNZlQVZbaGq4NrYq8URrC8GCHXAHWJChT5RzYqrBXwY4eXacsrXapJRhnroSJiGDyT5dCAa7KqTU/6PguoVvrv7Ja5lwePaWthIVhS3BFbKdQAKP/HCsKs5XMK/jfml8hSsqh/GvvkU3aW08SlL5myvH3oaXNty3rH7lAb6Gs6iOnA+2so4dYQWMRijeq06Mm3pg0u7TZKanCsoh+1EF/ua8tunilMyDD7x9wNiPeLYPWB13y/uud6TuQiBQMSRQT23NQFwBd8BqA6CSa6D1E7P0BQ446L9p36YR2RBsRBeITmT6Hqt320lxeJWIGyY4ZJqOPY0s4jYXP7t6CjPiU7x68W61a/W2PiV/oyNuTB5Tt9ESIF8ZZ+44Aio8EaH2KDAYeas2SyGdPsVUwe/AcolfbByPvHpiovk7eNvRwX1B09clgTfvW9DLdxHoFnor+mrgMf1+M1Ft0OlYn3IEV//u1nD2nEz/vfH+l6RpJBbw9eVhE99QSbIn8zaTCIoJ9DPfA9DzNZgtXdGK1nxUfoz9wKBkeps/JqbF6pVLFsvzlqL5Qc3wNYDI7wC0YsIjl5vzIYb0IHtdHZkN7pLG9lWIV4eLFiwTH+DKU1jTNHxuJJFFwRNYGqJ2FxKpeLghL0iF5PdchdEtpNNGb0eB00xVADeawynsDSID1V+oIorqyUrFCBE+v5EGQilrhxa3mrC6JWCZDiQa8C+pH4dMpNXLUcJgcoZ3A1pG2eKN1IGJ7auFN/JA8QutSmi8eQhaJdINP42c53J6A+ksWr+rXD7519zw19vD1JqJ0fmi+sfk7sacvx2zDk8JGshBHYyJ/aqEh+hdQJOqOqVrgP3Cc8fSBFPUskKK0c9Hpn1d8ji/UPXaMxaZnFIUbVXzt5eD1uuU/AHNpU4lH0IXyaudDkG7JJfBqIqi4RMxuieMQsOJ04u0YG2b9NSHTJhH88ahgStU1PoWrYfccnFV6ec8+LoyUKU57L288edqUn3384UII2qTJ1mPg3j0jtUEqXPeCvLBdoaE920jZIU/n/3foVt/UEQ0z91COQPIcoEt4HZP+7r1vCLT7yth0hZTuFjqmVL3GfIafGfZGgYsZ2m043w467YWTcEWMUfPQF6kp0k1rtAb7gJ4X7xWdHafZokG2Rqb5dn4k15m4p0UaClEyhxxI1N+uzHmzK8XX7T7Rn3Gvc9h4qVkBMz3LyzPICB7JbShxeh4tEHY1MUm4D+laVqc1B7K+lmaAZvNG3yri1Lf/i7vfzQ6Acfr7QtXGUnvQLnaL7aSoVldWnK/geHLRLPqMIewAEhNdAR4Kc5AgeIlp5cdxKwQXwW3d8tu1YP4SwfPHK1VmCOAgGuYtJC/fqjOttdBzRe8YSrM2WD/h7hE6bTVnrUfPK5SP2dKl8kPDIAscCaqLls6QXfsPCyve7MosOfQxY4HE3XvmsgwNCPeykJOxlXznlI3fW/4xgojwwWA3AAu20t4U9dLC6fviT6mQ5vxT6CV71YtT5Gq9WXNBvbloyMg8xHzzPbObUbH4+M1bCkJJ8rLaE9n5rt/HHlOgaEQIxm9ZpDS6Ted/RYLwl2P8KYcDbruDlglZlrb6zr39GOkdLuTXzxOv72OFbJLrEMYHVXBoACZUocEga6/hgi1F8tcPUbbNYkkFN6AeS0LwPKLYaaz4vgCHLgRX8XD4ur81Kk/uXNy499EQYUO3lB4ADApmhezhKJS/WcJ99GxS8Z1TouhRgqbDWKq40/o8lvzXb8LN1IuU4nUMwFjcdhYlQUN6T6mLfkWDyDwyofSRm1i0ffsoPEF54LgAzxRgQTIIczWSttU/cjdNAzc1TED2My0JxXw26DM6In/HUbuToUWJgHTDI8BFTX1lqpK3KFtZG3upUi8eLJdbQVFAs7aMkusmEii2YerAIbsHrRe21gnmJTeT5P2qQmwTtoIlFwbHK+8u/TwXeF3n2wrXUZvGNoi9bYUlnVscSP/JjaTuciN7IZxLF//5eVfRx09etSKJgRGm44vvWVg5pCh7VFFQk3W6gDoAaWHXx3dq5Zj//RIoTfh26xCOSlzPExNU70aPF8MCBG+jiO77zbY1sFJ1hv0uqHM/y1OlOQEje6UQ3YKzNMPjCcAGChLvCDA0I97Myis10Iinc+pa+3TkyM1ZSOVxvkSuzEq4rXSef3Yl5LRZBORAOmUGNwgEmilMu8Bk+qCoC/0W58QtMIH11u6p0qb0RZT/SV3y8aS+QiNtu+OHkt5G5NWJ6YNtRWAdi2o/w+acWms5L8Lh5FlK8npZ+oPWSuQZhzvOS1I1BqANjCj1kib2elc+8+fH8qM4u0BFmkwy6AV7m0Czg3dP8rgNAAbaXL0fMQ+D0Ntp6jaeusjRsCd9EUWhuwFU/vCK1Ph/Dn38XeE9P0UjBjCeW37TOqvb+LhZghoyKmPXr4QXCP31+D9sSwKpBnjoZZRybz02qMXqX71XSUJVkr3ADlgYW5rN3y2YApQKAAACg4QfLyWnRlCCtCXbdew9BQa0n77b8qspvg6bT67/5yn3fIPT9yJHnMK+tBmLCkmj2BfdIq8jVux5BDcJ7nbD75H8KliCZuenUvbdTGJbyQu+6haWkNC5kD5GydPxrdTZhHZgnF01bXVF0tV0sYmnHwPV+NT/5ka9U3J2AodddTshyWtFjMsUEq2XRfLRpJGKU/LgemxN/aJYOyrpjdwh+nyPvhZumgpDdpEAv+HkQwX9lcd01nYAm1KPbKSsn/gci2YcRCA5N7HJts4cG8wwTSvhGl7YZ+a5RB9Dwc2hPIu0alqUd9LBmRqVU8Bqc2jz4TMBSRfAVoZ/Qe2iAvn9ITxG224zVieF2oi1OJE9JVwb8hUBa0HbUT4Dw1Jql3Epey0+u7d3TVs+VAoruItJ1PHCEsmjyAQrFC4OA7Qbve9MHxMBazcIWqEqaheINidkmXZrZDnUhSToK99QDn8Kqj/zBOUATJ0cqMQbAojiKxcH4Bn970Cqzi5qtY2iK8jmFJam9Q2XBoppekAJ05+qM57+COQuSzMXAhqNNuPgA8+6dWbdLvG5KbcZx8FzPo01wjqblGC9ipeTQmde1mHe/X2PHKGYuc4+HyPq/SQjeiGsSLO9n2DZHBBD0cwb4AAAHtVMHCo4NXF3I7ZX/OXUXyicfUbl/hxJ/ivnkqpgBCUYC6ALs3VGi5Ais6gFlydFZ+8pYvtKxgGf4FQ9V4AChuk5RyNZVBVBCZrZv3ACTiZuRPnYADzLde+1GT59xaqPfFzixs5ScXZql0jVKSDgPjyagAAAAAAAAAAAAAA==", "z4": "data:image/webp;base64,UklGRn4YAABXRUJQVlA4IHIYAACwhwCdASowAl4BPpVKokwlpCOiIlHJcLASiWNu4XNBCCJf7ntxPj+C/Lf+5++taP8B+Cv7D8+P6Tut+g8ljpD/b/ct8TP9B7Dvyf/fv7d+/f0F/pB/gv6d+RfxSfqr75v5J/3/9v+s3wJ/jv8y/7X9j/f/5j/9l+mHug/6HqAf4b/Mdar+3vsI/tL6YX7ffDD+2n7b+5f/nv/prQPlX/Ddnf9z/mX9a/dvtIfEsng4X+H/hb2x6Ld7P49+hfq3+1XwBfhv8h/v39h4DXLv83/vf757AXqJ89/6/9m/ynu/fQ+Zn+x6gH+x9Oe/0oAeITou/Qv9R+zvuTf4IS18lyL5LkXyXIvkuRfJci+S5F8lyL5C9Sjsji0u6smFuo0RoGxjZQRHDudRsjd51rq/40rkXyXIvkq3evyXbPE2nGZCnmf4RkcV2ljvh/ha4EHmfN4zQgll0Et0a6v+NK5F7X4D4BcIlh+/XyYfBnD34jp/QQTfA5gLLlfr80Om6GqflEGfkz+uY2myuOjXV/xpXIvkrPHBHc3jXPfs3uQ6iUeycDn9D226fs0SxuOjXV/xpXIvkqiR978nnb5FX7eT4+Jme1Sb6Ex0ttor0QT0MKL5LkXyXIvkrPKGUAlgqZphg8IEL1WeCg6hdwDKiMYVRY3mlGMXdK3Rrq/40rkXyBDXcuc9d7IVtvnMdQnYnYmrnTOfDSi2j3Ev1jIQsdPVuGjw00bxVFifvnHcVJ8V0VHmeyuRfJci1jB5LwzBNpOVwBBaqpGU8g83xMQDoRaHXWRCU+coaoqw+k4q4xp6gwRYwDqE91F19ovkuRfJci+Ss8cEeaby/qaGXC/MG/d0DLADNxAixqRfyt0a6v+NK5FrGRlAIyQ/t9PKRNw9V/cmtQZAc2aKQk4AmFAaazufV/xpXIvkuRaxo0qVtmYpN9LJL1p5J9sgPik2a9h/ZmUAh3B29kyb+NBoYUXyXIvkuRaxo0qz4tBe+aQTbh3Ma9a3TZAlEOaIGrPg4xHOqrh6pXUvuhZHQmz2VyL5LkXyXIva/HH+3ICreuoyvlECADcmaO0N1Ec73a+rwNm16+c9ngVHmeyuRfJci9r70ip12AXDCC5nlzNf3I2kz4zJ68j66CW6NdX/Glci9r8cf5UqzKFwxH11T7MWgPIT9T4sFfuEmutM3qjd+NWDBzrMuV3HUeZ7K5F8lyL5KzxwRvP5k+rMUMQQvsnTTJB9gWuOARfJci+S5F8lyLWMjKARdGypqGz/0vmhv6MPTl947dSxCofAGjxj2VyL5LkXyXItYyMoBLIskXqHF65jiRdsS9O4Yj1EK+Jac9Fbo11f8aVyL5LgN7YRVJlYgGEPqAKb8onrTQovbeIWnrqBjOtlASfqkW5A8z2VyL5LkXyXIvZVnCqeSlAZR4I57zd5tiU3rQS3Rrq/40rkXyXIwlhwKjzPZXIvkuQIAAD+/x6IAAAfGB9GKSl2HgNiNw5y44lg9OuG7FvFMR+2/SscVhKtCE/dZamIs/NPvWW/NZQ/wFyVIf+qqf1CZTYXLvd7wqfqrbHNxc3gLzhB6MyZH2Ld6btuaPN43ynM3IyzeZDot8Ol3f2mb0cDQ1K6njXqpX/EhsoSf0f9FaFpp3cw4p/xon2EnQK9zeCwPrzKOvMTqWs3xvmXyWPXcggA92hx9Oryq/f3reKRnlBctQdZATGMvFaRWImGaDpsISdWbBwcH/F0yWeOWMjpQziL1SHcjqE3mAxrlu2NXOb6zEMnmmMX8Z3+4xKigFOXbwvUsiuUZ41x3735HKH82BDoryxU4tYxyci1NYZV3eHVbJVMGtKjd6E1BUnKPEdbRgcgheYWgawMHsKFu+BFfSIfGScGTgv5SRF3+wUZaHRzQNfi+OpXiqmGyOhP16ur/qCuJKrL2QkHqK3zqiLtnwQbt2CeuIX2C+TDiOjlAD/1SU32CoOgNH1czfwTG3KnU5wvXc+tUJnOFvCkHoYIXaSRSluGDnJI8s/aS7tq6RC/4WmKk7nMpGTlOsIRzMS1A/FtXHNcWx7rWnigBiw9nZ3mFn62H77qV1JQFEOo36lh1rRTpo1evPvQD1zsnB5r1oc2kzGah8jt/oLgvapx+FN74pY8DbE0FTyj4DbF/XZZkE4PjecZ3Pb4l4UPq45grcrx8Zd5IqOdk/7GQnWGCLOAURHGTwkAA15Hn9nslYH4H8hFErTs/93QexkuWH6P9WW4EQttRnM6Fjj6LdnZo8qC4IXJvrmaUH5WrXakgAlP104eZVflk5xwbFIZcYEO8wk0CRfxLYeC/B+7QLh3LAiuBgplTUrM7p5ONCV3fhy/KOutzeUxIjF+yV9NLQOrDHDc5grBQQ+9iAoh5HoUYKg/I4t0kqr419B5JT7aQKWpUPrET4p3SZ6uJIVCDkPSPl4Bs7J9xFzbG9VKzEG1yIWbQB94CAJH4WndHkh6K0dTlZn/jGdUkWTROjK45hlv1CkiW/a5oQ3brstCjv1MICES29b3J4nqe11laDrA715SVIfQ6AmVOGMUCqK1LZbPNYZa/7HtkBguJ5iiJMGFY4Z8+gf4l/nj8RcVwhqMc0lzixXRdQY3AEAevHqFeall9NdSAUuzpUoTjGw9kpWdp6p/FqryAsgV5Yk8PyJPkmrr2a5TX/FpWE7sGj1lHWOy6XzO8i8fH78EMOGI1v+yrUSBJ1Nr70SHQJZ+98m9vj8mEJ7cnAUQEelgPLuhlzwvf68YRu2/4sXZhCEkpx3VWfPV8QAtNrZOFCp0pNakUF+3S0pakwHBKo86kZRIuFQu6G15hMid19GaEo6Q2KJGqAVSSJJtQSiocuxaLmjCj7S1cNYO/EMmRsIPzXYsnEU+K2ToP8PB+6oCaDAv1Gn7/Hmx4A+AC3jIcSS3i6CYJkPUxmdUeuU1Uyjt/28pKZrVxjGblJlJCvFGb1jTpEg75sPuMuSlDj92wLNQ9kfywNJlyoefWIEgw6MCyUmmYVgfZaRFFkftN0gzuTHQXSqZsgg8Lkk/9Wu4mSC6Kf3Epp9AbHsjnUQaD1HbTTxHDnEhX6s+4vWvOWFk0B3bGlg+S5LisK3wTJbNrouvTal2VcKbPwdhK9/dk5am+MKPigLzcNHENyxmoC04DnQm+miBM98KnZ4oG+eDM6WxJACUqtZflt3vjiMUMfN8RijcRebznbG64DYkK9A21L/h/Zyb+QUF9P+3smIdXNetL2RDev6100i+foyXJtCwFwPCX7+3zUKLu7g4DimpBl74bf6Ei8CfwFbzACxEHJzkS1ONgZZWLVK5a2a+1mgbo1jrqBAKxV4wTOOR/iVd0R9RX6yDu8AUIE2oGfoU2SLqsBgA8VqdVFzUYf2MPNvrp7JGZ7wpCdKGpCpE2mAA0kofdBWc67HmdTYfuK7tvR2cNdSxaX3xDUuH9Kej6rVAZpcw5TGu/lBI0qy2suEZbsHRh57R4ZvSoDhMmaNRP/6LJQlZDQQ9r9FZTHTSa9i9SIx0Te0wOATglzW/HwNn4Eld6sIGXt5RtLrtOcR0YpT5RsL3TtQqtNmk9Xh9/HphNJ8TIE3MmEMoNdtcWUnslCSH2GVHCVjrbmKQLCqMny8/cRY3U3Yz2Mpb/5XhAnRp8JqmGxvpDa5c4l28/JG6hNwapN347AHyxOuIjn+uyk0tQvBICEmeMaOzkrKrnYNLVYduP3O4nfxM96zm0Ab2qpWuBkpTqKocYqlTkRZn6RD2uEJkWpq4OJXcN0/gYWlqPaIz+JR28k9Gjmn6pQnJBTGGQbjPeWstbU03I4Dv3woFFRoqN+T0UdNG7Xf1dQkD7TndeFcNXPIREv3qC0VAS0RCFFT33y2k4Y1cBaX0jm+R29rufOWEwNHeI1JcGvXmB83erXHNBhNgaZRXQ9d1tUMJNdJv+PW24AA80Y1nnXvqB8DeyV9r8dom01+rGHbOATgAgGPDIUGTAHUaQ/dm4hRP6nrZMyqNMb89pf9znqfb9WtWt/aIaAwP6AyMdNhHald4guwUoNUhn16B9RE4hIyHRTeWQxbDTWZoCTP90xGnx47h8QXbYmhC35VFv/7CTTPPzEM9xbQNRAcbIy7O/f4VRG8RE5STfOUMyECEL6NtuJ15WhL4v9TT3j/NMx/7/qqrATpcUndPWPCxQj/NhYf8hg5gMHRT5+/sIVAGNyCBrrKZEUHM92bqCmxCLcrBqkyZy0d+IPtOWQvs7cuaGmogiQbJQpmxbkhpQpKFw1r6NmH4KSEAnRkjtmXh+tB8aWa+y89TNItg8P9mnizWGu525TjxO2apR1AjE01bhnwpOOm0W/8wVWGIk+aO6sQZGz2GFT47lqV1deUXUXNKLzA1WjIaga6Sk/m6Ms/ARtjb/pykrFycQBX+P4Jj+J4TBuDEvL1f2762Rb6Nyr5TKaWqScctpjVZfAscqLnyx6C20wHrFT71+UVcjfDBpR7uB6y1+79imfxw642sHlIaqoKJtxL69B0sUOZGav/7mT3MpwjcaIl04dhSz3uSjDbdvpMN+yNIVMzSXXzErjjBG03zL38wMZmncwHaNyBMAHFaIXh/X+KUwFd42uJ5kUnRglSjwW8FC5AZajCtrgBDTBU6GgN4QIjjb7cV0cJ56XZFwix6pEA0CyURYjGtelA8UKiC7iO6vx29bhKpnkYMs3sf8dK7c60pGS6rFaTMOk3ZKsgeS3j720p0ThB6vM3OHEdjRdOESzzeV51nm2X1zjJhqZvT2QN8gRProQApy9Bx2AbIecaClq1aeFzP8FhHx8GGFzcIqRPS9Y+G7gYTmk02JKcs/9kMWdIea+yJPEcbPSGzpAITP+R1rPrScgDN+MJxQA15TngrwwFxLajHrRnKQAEjo59za9Un9gOboyjW4uvS0U490tXF5pchj+nN3Ii/9Gv4WJsyDxog7iKN5rZA91HNZgBtXmEwGk4caew3gwXQ0LxvKUcn7cPr8VVQnr1CUqQtqyujur7g+FEi+ok6araIqrZQI57+boMwfZcjfVhzBPIrLXfjEbMwKasYQaPqhRj7ULFsYkZZn0eAp3w7TOhUm0F1ywMAx892mD1oPrVND11/0tO3YjaRNYAOw38sAMtZ3COlwjLRR2J/U1DsOWVrKpUL05oIPLQ2euOCjjZ3XzilN/MTowFPI2T22ZkRfojeD1wSQd5u/1bPht7BaDeacEdgoB5hvkgQMsIsPfcUz75uAnzP9n2thiPL3vLMamBa2GNT1H9X6npJZz7Ztao4ELVmJEJyA0HoaDGpPgVRikMZaajU5+aJmJjTBW5lmu7l32M9WvhTSF+KWT0uHi94rT0DeG/E4VIANSHctw2aSoDIB1Si5y6/gQkgGznX7O7TjR22r1e1lDU+nNyBTaLD38ACuCxHgVOA+clRMtszcGB8wQGmrJP8oHnXA+ud4N82c1Un4aKWOQtI2poovjzZV8AVusWHN2KDgpkALyGiZ667MnMCRy7a859jxkfouDtxmfNuI7o+g8xQotYbriDAkwdJRbdG0l1uhHDYUWxpAelXzIlCX5yBCWnntHQBxbNZpQ/gE49QJzg2J/YgdUqfdsb3yWaewuHYLqsWTw4uY3SzgTEQw8XvFaebBHz/y+OxFRtd8/4n2nwV+sjX/4tlszf25C+w0TdnPnkDz3PkL2S+pVXkh7tIww3mIN6RLu7t+EEWTzslXt99te8QIspT49GhzlAhc7VRfN0stRe2ynDv9mT1XrTBQn+GbvNg9lhS/B86Q3wM7kqNfL8w7vVDGKx8dqdtc5i+BIrHP66keVefy0jhnbhwc2VF+MoROG5O69TQQX2TiJNykLAaQ0Sq5BKFJmfEH4N5ip0RRZ+qyNL95kpyIt8MDzWH3NlIDFS0l8Ii+3Geo0Yzpqgn4Xyj0a+gO8fkRlOzKLWsygRCvnvtXP9YHOnAAESxAPifsGNtxNL+pdCC2Z/fvEbCsSNlhMmpaAgb8qLtRo1cCeogPW0G/Sv8rXR7Er6Dejn9LHk7UAqQbXR9FfgQhIhztHruzPMGGot2gPf7hqUWuHtMqR5UilDgi1TKm+54lfZKoSoJOUNgElgLRJVpRm5DQVKeVpbf7AMmddOSfjWgCUSKSjsonquqbKq3PHrWL9rWrJF3IdU/rRwgIUSMnfSBqeHEndboVR4lsWJZMmX986KuDzXwdyOz+zIiZLUbCkv9qZc19NdXjj6/RfoSDrsPzwxIfBKNNm4l6XauZWXhbaIbGm6p4QkPrNvd5Ema2/MJL+l2k58Gg755gu4Ro4pQe/SXtcOjQeSpdmDLnlbKCFrUbFO9+CRmpIqesDX9WQMxRc/y26imKxr/wi0Nr3uV9n1mxsgCh+M14kUnbOc5Exwnvyh3baXPOtdvz7og0rDJ+aaViaFTn/T7KxHMv/u2w9F8k6JeAxkEfGb/r+39YKpd4KAwjZu0EYwt+w9uc/8bzUyFg7tJrA/x3+ftVeGim2E3yM+oXh9YNyGKocRcsKY389r5NO6TMOuEQ+oPDJe9vD198TRKe0zfbtOSvancpS4f5FggJ4nmmIgXLrOHWgHZ/2yR8mJbULq5Gbkimun/sJ3Lp9vx04Y6sGSf3he8OhVfyWeRACCUsORifRE8/qw/A7K7xBu6Uu5JK/pD1d57QfyddH3BlBcJ9j9+xD4LgEJJ1xAeEAfCAnzDJu2aJflJnXUloqLm6lj0/sYiVsimnUbWZgAN2s9lA07rgJG+odeZjLgJVuMfMHWOH/FsM1W/ZSeXx077h4OoLXoqTFr+Mrw22WhPjczd69audbkRDxvDG61B5nXI597aBrc7H2Aa/VMp5KVP4wLvvXBjHpF1K+Zuh303siuegxb7UHXdL0EJjG6QBa/1BJ4Z9yDneppE/eNT/ZDVPhkxl/bGB7NcJYVr4ePc/6nAHdTSIdblUwNeNr0r97fnx2nc7X1OPj7OLCiLi5wZtXih6PxuK+v94jxw7F4RMt+125OZM1CHtVb9lJ5pAnaNdwLYgm5E7+40tNaKP/jmi6wO4GoIQdgdo09dr8imuKtanivY2/nFKX5AMj3d2jA4FAAMbMUj2XRO/eK+Y2YD6hRMr+4jy29flPo2zPctLjff7SkdhHCp96971XupBE0BhO4VDJ+CucQmf79plpwhiD222WQU0Xt/CxaoxIFo5Chh/jVQnOxdeC5mj9cUE4a4jiHLi25UUCfNAqI7f7Gd7sjXZ65zcMTu/pK8VrGRQueI9d/ctAyX1p8Wgo/+eL78MXjPW5FpwSGQmNX8ms33PO1mPOW+55ZQhW60FA+EujZFACio3U5aYWbafhOvs2iF2/sxFctP4ua5rJ13jsoXg2iCEd+wvajw6mDVjcUpfEeovRbI88Dfq4VoL5T6PWMutzJm631AznSQikqNeu01NNos8vPNzMjWdw7hi3otMwSU2IK1UM8QtKhO+BY6A1Xqex6s3uNI71T1IIthQYKprHIZ1uSp9SN/+MIT9UyRYfZKx13Q/NvYobA4RxN427JUJbkn2KP8P+VYlscFhhCcZQjWLu9rJWB0HWOKZOk7+27J/xJ8sP55MNz4Enms3RAHNoQ77GNW3yTHk5e8pWMT02NgQPacpJHeXwSV9O3jCKllqiZMEJ0ztPDx8PaTRF92KDfH7255dZMBthCKjgE9OG6UWFLih9BdV0RAoPdl6SXWxTjkol9iSnzHWMcEmKUwlCcplUrcygIYEYyu8uM/2s2J+8WdBnQCz5EXHKcbmbvaqGLuX4+F6cGdt8rurVgKHflg/kRJTrva30zgufIl0lSyFs0hTPHXOx4vhW1YDDROKBYQ2RRUGllx3JbaqspyOQvAoArpwOhy2XvmhwMjZCFVb/PHnMx2FXVxl21ZkodkCVCB0YQUo/odkHAQrzIsJGZRz0ysxbiInpI2brRSRcVy3vMjndSx5H1xqi6cHTS4V8IfO2xjOiaDRAtSuBzRVCSgWyUGx+k+6BVlaPSVTreZUOXbXZLJ4aDkbpUosbUrf2Zyoh8BH81EsUGfWPITehRsdr6zi8oHqLs4+pBsHrWlq5WnFd6iesv0h2Bca2BZN/s8YPle2Pj3yZ2A3XKZglBHdvPBmhr3N7R6ZtAn8Sxwt9WmrmeP8cQJ/2lz7Yz2IIKDL+WVt9Z+bF2s/G6UowVsn9Y/pq0YFs0QTX+MD/8OYqDMNpy8w39zbOJc3b/Srh85O3stIBSovAABBFsKJqT1A+3t8fCYGpiZzb8gYgdjlcg4JibWmDJ4kqpGWxL3bexA/XYGR8etbSss3vM787VGRqnG/L2BTyfacwRKYpSUuuUW2ulBN8Ic5XFHt9ME5an8SPYiNZ01fUOjHdgAAAAAAAAAAAA=", "boss": "data:image/webp;base64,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"};
+// ═══════ G3 THE MACHINE ROOM – 20.1 Low-level and imperative (Unit A L1–L3) ═══════
+const P = s => s.split('\n').map(l => { const m = l.trim().match(/^(?:(\w+):\s*)?([A-Z]{2,3})\s*(.*)$/); return { label: m[1] || '', op: m[2], opd: m[3] || '' }; });
+const ISET = { LDM: 'LDM #n – load the number n to the ACC', LDD: 'LDD <address> – load the contents of the address', LDI: 'LDI <address> – the address to use is at the given address', LDX: 'LDX <address> – load from <address> + IX', LDR: 'LDR #n – load the number n to IX', MOV: 'MOV IX – copy the ACC to IX', STO: 'STO <address> – store the ACC at the address', ADD: 'ADD <address> / ADD #n – add to the ACC', SUB: 'SUB <address> / SUB #n – subtract from the ACC', INC: 'INC ACC / INC IX – add 1', DEC: 'DEC ACC / DEC IX – subtract 1', JMP: 'JMP <address> – jump to the address', CMP: 'CMP <address> / CMP #n – compare with the ACC', JPE: 'JPE <address> – jump if the compare was True', JPN: 'JPN <address> – jump if the compare was False', OUT: 'OUT – output the character whose code is in the ACC', END: 'END – stop' };
+window.W = {
+  key: 'machine-room-ch20-v1',
+  legacyKeys: ['machine-room-20-1-v1'],
+  levels: [{ id: 1, max: 7 }, { id: 2, max: 7 }, { id: 3, max: 9 }, { id: 4, max: 10 }, { id: 99, max: 21 }]
+};
+const GAME = {
+  name: 'The Machine Room',
+  kw: /\b(LDM|LDD|LDI|LDX|LDR|MOV|STO|ADD|SUB|INC|DEC|JMP|CMP|CMI|JPE|JPN|IN|OUT|END|ACC|IX|FUNCTION|ENDFUNCTION|PROCEDURE|ENDPROCEDURE|RETURNS|RETURN|DECLARE|INTEGER|FOR|TO|NEXT|IF|THEN|ELSE|ENDIF|OUTPUT|CALL|BYREF|BYVAL|ARRAY|OF)\b/g,
+  bossGo: 'Face the Chief Engineer',
+  footText: 'Play one room after each lesson, or the whole machine for revision.',
+  grade: (p, whole) => p === 1 ? (whole ? 'Perfect – the Chief Engineer signs off the whole machine!' : 'Perfect score in this room!') : p >= .85 ? 'Excellent – you think like a processor.' : p >= .65 ? 'Good work – solid low-level skills.' : p >= .45 ? 'Getting there – open the recaps and replay.' : 'Open the recaps and try again.',
+  zones: [
+    { num: 'Room 1', name: 'The Paradigm Hall', topic: 'Paradigms and imperative code', color: '#7B93FF', soft: 'rgba(123,147,255,.16)', img: 'z1', desc: 'Four ways to tell a computer what to do. Know each one when you see it.' },
+    { num: 'Room 2', name: 'The Address Desk', topic: 'Addressing modes', color: '#3DDC97', soft: 'rgba(61,220,151,.14)', img: 'z2', desc: 'Immediate, direct, indirect, indexed, relative. Same operand, different value.' },
+    { num: 'Room 3', name: 'The Trace Bench', topic: 'Tracing assembly code', color: '#FFB547', soft: 'rgba(255,181,71,.15)', img: 'z3', desc: 'Be the processor: run each instruction and write what changes.' },
+    { num: 'Room 4', name: 'The Workshop', topic: 'Writing assembly code', color: '#FF7AB6', soft: 'rgba(255,122,182,.15)', img: 'z4', desc: 'Write the program yourself. The machine runs it – any program that works is accepted.' },
+    { num: 'Boss', name: 'The Chief Engineer', topic: 'Exam-style questions', color: '#FFD84D', soft: 'rgba(255,216,77,.14)', img: 'boss', desc: 'Three exam-style Paper 3 assembly questions. Your program is marked by running it.' },
+  ],
+  learn: [
+    { title: 'Recap: four paradigms', html: `<div class="learn-sec"><table class="ltable"><tr><th>Paradigm</th><th>Characteristics</th></tr>
+      <tr><td>Low-level</td><td>The processor's instruction set (opcode, operand) · registers (ACC, IX) and memory addresses · addressing modes</td></tr>
+      <tr><td>Imperative</td><td>Statements run in sequence · assignment changes the state (variables) · procedures and functions</td></tr>
+      <tr><td>Object-oriented</td><td>Objects are instances of classes · encapsulation · inheritance and polymorphism</td></tr>
+      <tr><td>Declarative</td><td>Facts and rules · a goal is given · the language finds the answer; the steps are not written</td></tr></table></div>
+      <div class="learn-sec"><div class="learn-rule">Imperative says <b>how</b> (the steps); declarative says <b>what</b> is true. BYREF passes the original variable; BYVAL passes a copy.</div></div>` },
+    { title: 'Recap: addressing modes', html: `<div class="learn-sec"><table class="ltable"><tr><th>Mode</th><th>The operand is …</th></tr>
+      <tr><td>Immediate</td><td>the value itself: LDM #200 loads 200</td></tr><tr><td>Direct</td><td>the address of the value: LDD 200 loads the contents of 200</td></tr>
+      <tr><td>Indirect</td><td>the address of the address: LDI 200 – address 200 holds the address of the value</td></tr><tr><td>Indexed</td><td>a base address: LDX 200 loads from 200 + IX</td></tr>
+      <tr><td>Relative</td><td>an offset: address = address of the current instruction + offset</td></tr></table></div>
+      <div class="learn-sec"><div class="learn-rule">Indexed addressing steps through an array (add 1 to IX each time). Indirect addressing is a pointer. Relative addressing lets code be loaded anywhere in memory.</div></div>` },
+    { title: 'Recap: tracing', html: `<div class="learn-sec"><ol class="learn-steps"><li>Take one instruction at a time, in address order – unless a jump changes the order.</li><li>Write the new ACC (and IX) value after each instruction.</li><li>Fill in a memory column only when STO changes it.</li><li><b>CMP</b> sets a flag; <b>JPE</b> jumps if it was equal, <b>JPN</b> if it was not.</li><li><b>OUT</b> outputs the character whose ASCII code is in the ACC (65 = A, 72 = H).</li></ol></div>
+      <div class="learn-sec"><div class="learn-rule">In this game, leave a cell <b>empty</b> if the value does not change – or type the same value again. Both are accepted.</div></div>` },
+    { title: 'Recap: writing assembly code', html: `<div class="learn-sec"><table class="ltable"><tr><th>Instruction</th><th>Meaning</th></tr>${Object.values(ISET).map(t => { const [a, b] = t.split(' – '); return `<tr><td>${a.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</td><td>${b}</td></tr>`; }).join('')}</table></div>
+      <div class="learn-sec"><div class="learn-rule"><b>Labels</b> (Label: data) give a name to a memory location after the code, e.g. Total. Use the label in place of an address: STO Total. If there is no ADD #n, store the number at a label first (LDM #5, STO Five, … ADD Five).</div></div>` },
+    { title: 'Recap: how the exam marks it', html: `<div class="learn-sec"><div class="learn-rule">These questions are written in the Paper 3 style. Each mark is for one mark point, for example: LDM #n used to load the number · STO to a labelled address · LDD with the given address · SUB or ADD with the labelled variable · the variables kept at labelled addresses after the code.</div></div>
+      <div class="learn-sec"><ol class="learn-steps"><li>Use <b>only</b> the instruction set given in the question.</li><li>Write the program, then fill in the label table (initial contents).</li><li>Here your program is marked by <b>running it</b> on more than one set of memory values, so it must really work.</li></ol></div>` },
+  ],
+  Q: [
+// ── ROOM 1: PARADIGMS
+{ w: 0, type: 'sort', prompt: 'Which paradigm is each extract written in?', bins: ['Low-level', 'Imperative', 'Object-oriented', 'Declarative'],
+  cards: [{ t: '`LDD 200` · `ADD 201` · `STO 202`', b: 0 }, { t: '`FOR i ← 1 TO 3` · `Total ← Total + Mark[i]`', b: 1 }, { t: '`Pupil1 = Pupil("Ana", [54, 71, 38])`', b: 2 }, { t: '`passed(X) IF mark(X, M) AND M >= 50.`', b: 3 }, { t: '`likes(sam, chess).`', b: 3 }, { t: '`LDR #0` · `LDX 300`', b: 0 }],
+  hint: 'Registers and addresses? Steps that change variables? Objects? Facts and rules?', explain: 'Opcodes and addresses are **low-level**; steps that change variables are **imperative**; creating an object is **object-oriented**; facts and rules are **declarative**.' },
+{ w: 0, type: 'sort', prompt: 'Which paradigm does each characteristic describe?', bins: ['Low-level', 'Imperative', 'OOP', 'Declarative'],
+  cards: [{ t: 'Uses the ACC and the index register', b: 0 }, { t: 'Code is grouped into procedures and functions', b: 1 }, { t: 'A goal is answered by matching facts and rules', b: 3 }, { t: 'Uses inheritance so a subclass can reuse code', b: 2 }, { t: 'Assignment statements change the program\'s state', b: 1 }, { t: 'Each instruction has an opcode and an operand', b: 0 }, { t: 'Attributes and methods are encapsulated in a class', b: 2 }, { t: 'The programmer does not write the steps to find the answer', b: 3 }],
+  hint: 'Two characteristics belong to each paradigm.', explain: 'Two for each: **low-level** (ACC/IX, opcode and operand) · **imperative** (procedures and functions, assignment changes state) · **OOP** (inheritance, encapsulation) · **declarative** (goal matched with facts and rules, no steps written).' },
+{ w: 0, type: 'mcq', prompt: 'Which statement describes **declarative** programming?', choices: ['Facts and rules are given, and the system finds how to satisfy a goal', 'A sequence of statements changes the values of variables', 'Instructions use the processor\'s registers and memory addresses', 'Objects combine data and the methods that use it'], answer: 0,
+  hint: 'Declarative code says what is true, not how to find the answer.', explain: 'Declarative code states **what** is true (facts and rules); the language works out **how** to answer the goal.' },
+{ w: 0, type: 'mcq', code: ['FUNCTION Highest(Marks : ARRAY OF INTEGER) RETURNS INTEGER', '   DECLARE Max, i : INTEGER', '   Max ← Marks[1]', '   FOR i ← 2 TO 5', '      IF Marks[i] > Max THEN', '         Max ← Marks[i]', '      ENDIF', '   NEXT i', '   RETURN Max', 'ENDFUNCTION'],
+  prompt: 'The array holds **54, 71, 38, 90, 62**. What does `Highest(Marks)` return, and how many times is `Max` **changed** after it is first set?', choices: ['90, changed 2 times', '90, changed 4 times', '62, changed 4 times', '54, changed 0 times'], answer: 0,
+  hint: 'Max starts at 54. Which later marks are bigger than the current Max?', explain: 'Max starts at 54, changes to **71**, then to **90** (2 changes). 38 and 62 are not bigger. Each assignment changes the **state** – imperative programming. (Tested in Python 3.)' },
+{ w: 0, type: 'mcq', code: ['PROCEDURE AddBonus(BYREF Score : INTEGER, BYVAL Bonus : INTEGER)', '   Score ← Score + Bonus', '   Bonus ← 0', 'ENDPROCEDURE', '', 'Points ← 10', 'Extra ← 5', 'CALL AddBonus(Points, Extra)', 'OUTPUT Points, " ", Extra'],
+  prompt: 'What is **output**?', choices: ['15 5', '15 0', '10 5', '10 0'], answer: 0,
+  hint: 'BYREF changes the original variable. BYVAL works on a copy.', explain: 'Score is **BYREF**, so Points becomes **15**. Bonus is **BYVAL**, so setting it to 0 changes only the copy: Extra stays **5**.' },
+{ w: 0, type: 'mcq', prompt: 'Which paradigm is most suitable for a **device driver** that sets values in a printer\'s hardware registers?', choices: ['Low-level', 'Declarative', 'Object-oriented', 'Imperative with no procedures'], answer: 0,
+  hint: 'It must work directly with hardware registers and addresses.', explain: '**Low-level**: it works directly with registers and memory addresses, and is fast.' },
+{ w: 0, type: 'gaps', prompt: 'Complete the function that counts how many of the 5 marks are **greater than or equal to** the pass mark.',
+  code: ['FUNCTION CountPasses(Marks : ARRAY OF INTEGER, PassMark : INTEGER) RETURNS INTEGER', '   DECLARE Count, i : INTEGER', '   Count ← ⟨0⟩', '   FOR i ← 1 TO ⟨1⟩', '      IF Marks[i] ⟨2⟩ PassMark THEN', '         Count ← Count + 1', '      ENDIF', '   NEXT i', '   ⟨3⟩', 'ENDFUNCTION'],
+  gaps: [{ opts: ['0', '1', 'PassMark'], ans: 0 }, { opts: ['5', '4', '6'], ans: 0 }, { opts: ['>=', '>', '='], ans: 0 }, { opts: ['RETURN Count', 'OUTPUT Count', 'RETURN Marks'], ans: 0 }],
+  hint: 'Start the count at nothing; check all five marks; "greater than or equal to".', explain: 'Count ← **0** · FOR i ← 1 TO **5** · Marks[i] **>=** PassMark · **RETURN Count**. With 54, 71, 38, 90, 62 and a pass mark of 60 it returns 3.' },
+
+// ── ROOM 2: ADDRESSING MODES (memory: 200→205, 201→17, 202→8, 203→31, 204→4, 205→60; IX = 2)
+{ w: 1, type: 'sort', prompt: 'Which addressing mode does each instruction use?', bins: ['Immediate', 'Direct', 'Indirect', 'Indexed'],
+  cards: [{ t: '`LDM #12`', b: 0 }, { t: '`LDD 340`', b: 1 }, { t: '`LDI 340`', b: 2 }, { t: '`LDX 340`', b: 3 }, { t: '`ADD #5`', b: 0 }, { t: '`STO 90`', b: 1 }],
+  hint: '# means the value itself. LDI and LDX each have their own mode.', explain: '# is **immediate**; LDD, STO and ADD <address> are **direct**; LDI is **indirect**; LDX is **indexed**.' },
+{ w: 1, type: 'mcq', pre: '<div class="mem"><div class="memc"><small>200</small>205</div><div class="memc"><small>201</small>17</div><div class="memc"><small>202</small>8</div><div class="memc"><small>203</small>31</div><div class="memc"><small>204</small>4</div><div class="memc"><small>205</small>60</div><div class="memc" style="background:#D9E0FF"><small>IX</small>2</div></div>',
+  prompt: 'Using the memory above, what is in the ACC after `LDD 200`?', choices: ['205', '200', '60', '8'], answer: 0,
+  hint: 'Direct: the operand is the address of the value.', explain: '**Direct** addressing: load the **contents** of address 200, which is **205**. (Checked in the simulator.)' },
+{ w: 1, type: 'mcq', pre: '<div class="mem"><div class="memc"><small>200</small>205</div><div class="memc"><small>201</small>17</div><div class="memc"><small>202</small>8</div><div class="memc"><small>203</small>31</div><div class="memc"><small>204</small>4</div><div class="memc"><small>205</small>60</div><div class="memc" style="background:#D9E0FF"><small>IX</small>2</div></div>',
+  prompt: 'Same memory. What is in the ACC after `LDI 200`?', choices: ['60', '205', '200', '17'], answer: 0,
+  hint: 'Indirect: address 200 holds another address. Follow it.', explain: '**Indirect**: address 200 holds **205**; the contents of 205 are **60**.' },
+{ w: 1, type: 'mcq', pre: '<div class="mem"><div class="memc"><small>200</small>205</div><div class="memc"><small>201</small>17</div><div class="memc"><small>202</small>8</div><div class="memc"><small>203</small>31</div><div class="memc"><small>204</small>4</div><div class="memc"><small>205</small>60</div><div class="memc" style="background:#D9E0FF"><small>IX</small>2</div></div>',
+  prompt: 'Same memory. What is in the ACC after `LDX 200`?', choices: ['8', '205', '17', '202'], answer: 0,
+  hint: 'Indexed: the address used is 200 + IX.', explain: '**Indexed**: 200 + IX (2) = 202, which contains **8**.' },
+{ w: 1, type: 'mcq', prompt: 'What is in the ACC after `LDM #200`?', choices: ['200', '205', '60', 'It depends on the memory'], answer: 0,
+  hint: '# denotes a denary number.', explain: '**Immediate** addressing: the operand **is** the value, so the ACC holds **200**.' },
+{ w: 1, type: 'mcq', prompt: 'A jump instruction at address **50** uses **relative** addressing with the offset **+4**. Which address does it jump to?', choices: ['54', '4', '50', '46'], answer: 0,
+  hint: 'Relative: address of the current instruction + offset.', explain: '50 + 4 = **54**. Because the jump is relative to where the code is, the program still works if it is loaded somewhere else in memory.' },
+{ w: 1, type: 'sort', prompt: 'Which addressing mode is the best fit for each job?', bins: ['Immediate', 'Indirect', 'Indexed', 'Relative'],
+  cards: [{ t: 'Loading a constant such as 0 into the ACC', b: 0 }, { t: 'Stepping through every element of an array', b: 2 }, { t: 'Using a pointer whose value is only known when the program runs', b: 1 }, { t: 'A jump that still works if the program is loaded somewhere else', b: 3 }],
+  hint: 'Arrays need a changing offset; pointers hold addresses; relocatable code needs offsets.', explain: '**Immediate** for constants · **indexed** for arrays (add 1 to IX each time) · **indirect** for pointers · **relative** for relocatable jumps.' },
+
+// ── ROOM 3: TRACING
+{ w: 2, type: 'trace', marks: 2, prompt: '**Trace** the program. Fill in the ACC after each instruction, and the memory columns when STO changes them.', start: 200,
+  prog: 'LDD 300\nADD 302\nSTO 303\nLDI 301\nSUB 303\nSTO 302\nEND', mem: { 300: 12, 301: 304, 302: 3, 303: 17, 304: 20 }, cols: ['ACC', 302, 303],
+  hint: 'LDI 301: address 301 holds 304 – load the contents of 304.', explain: 'ACC: 12 → **15** (stored in 303) → **20** (indirect: 301 → 304) → **5** (stored in 302).' },
+{ w: 2, type: 'trace', marks: 2, prompt: '**Trace** the program. It uses the index register.', start: 100,
+  prog: 'LDR #1\nLDX 400\nSTO 410\nINC IX\nLDX 400\nADD 410\nSTO 410\nEND', mem: { 400: 3, 401: 7, 402: 5 }, cols: ['ACC', 'IX', 410],
+  hint: 'LDX 400 loads from 400 + IX. INC IX adds 1 to IX.', explain: 'IX = 1, so the first LDX loads address 401 (**7**). IX becomes 2, so the second LDX loads 402 (**5**). 5 + 7 = **12** is stored in 410.' },
+{ w: 2, type: 'trace', marks: 2, prompt: 'Address 500 contains **10**. **Trace** the program – only the instructions that run get a row.', start: 100,
+  prog: 'LDD 500\nCMP #10\nJPE 105\nLDM #0\nJMP 106\nLDM #1\nSTO 501\nEND', mem: { 500: 10 }, cols: ['ACC', 501],
+  hint: 'CMP #10 compares the ACC with 10. JPE jumps if they were equal – so 103 and 104 are skipped.', explain: 'The compare is True, so JPE jumps to **105**: LDM #1 then STO 501 stores **1**. Addresses 103 and 104 never run.' },
+{ w: 2, type: 'trace', marks: 2, prompt: '**Trace** the program and give the output. ASCII: 72 = H, 73 = I.', start: 50,
+  prog: 'LDM #72\nOUT\nINC ACC\nOUT\nEND', mem: {}, cols: ['ACC', 'OUT'],
+  hint: 'OUT outputs the character whose code is in the ACC. INC ACC adds 1.', explain: 'OUT outputs **H** (72); INC ACC makes 73; OUT outputs **I**. The output is HI.' },
+{ w: 2, type: 'mcq', code: ['100  LDD 300', '101  CMP 301', '102  JPN 105', '103  LDM #1', '104  JMP 106', '105  LDM #2', '106  STO 302', '107  END'], prompt: 'Address 300 contains **4** and 301 contains **9**. What is stored in address 302?', choices: ['2', '1', '4', '9'], answer: 0,
+  hint: 'JPN jumps if the compare was NOT equal.', explain: '4 is not equal to 9, so **JPN** jumps to 105: the ACC becomes **2** and is stored in 302. (Checked in the simulator.)' },
+
+// ── ROOM 4: WORKSHOP (puzzles)
+{ w: 3, type: 'puzzle', marks: 2, prompt: 'There is **no `ADD #n`** in this instruction set. Write a program to **add 5** to the value in address 400 and store the result in **Total**.', start: 100,
+  ops: ['LDM', 'LDD', 'ADD', 'STO', 'END'], labels: [{ label: 'Five', value: '' }, { label: 'Total', value: '' }], mem: { 400: 37 },
+  tests: [{ mem: { 400: 37 }, expect: { Total: 42 } }, { mem: { 400: 0 }, expect: { Total: 5 } }],
+  model: 'LDM #5\nSTO Five\nLDD 400\nADD Five\nSTO Total\nEND', modelLabels: { Five: '', Total: '' },
+  hint: 'Store 5 at the label Five first. Then ADD Five works like adding the number 5.', explain: 'One way: **LDM #5 · STO Five · LDD 400 · ADD Five · STO Total · END**. Setting Five to 5 in the label table also works.' },
+{ w: 3, type: 'puzzle', marks: 2, prompt: '**Swap** the values in addresses 300 and 301, using the label **Temp**.', start: 100,
+  ops: ['LDD', 'STO', 'END'], labels: [{ label: 'Temp', value: '' }], mem: { 300: 14, 301: 61 },
+  tests: [{ mem: { 300: 14, 301: 61 }, expectAddr: { 300: 61, 301: 14 } }, { mem: { 300: 5, 301: 9 }, expectAddr: { 300: 9, 301: 5 } }],
+  model: 'LDD 300\nSTO Temp\nLDD 301\nSTO 300\nLDD Temp\nSTO 301\nEND', modelLabels: { Temp: '' },
+  hint: 'Copy one value to Temp before you overwrite it.', explain: '**LDD 300 · STO Temp · LDD 301 · STO 300 · LDD Temp · STO 301 · END** – Temp keeps the first value safe.' },
+{ w: 3, type: 'puzzle', marks: 2, prompt: 'Store **1** in **Same** if addresses 400 and 401 hold the same value, otherwise store **0**. Jumps use the addresses shown next to each line.', start: 100,
+  ops: ['LDD', 'LDM', 'CMP', 'JPE', 'JPN', 'JMP', 'STO', 'END'], labels: [{ label: 'Same', value: '' }], mem: { 400: 8, 401: 8 },
+  tests: [{ mem: { 400: 8, 401: 8 }, expect: { Same: 1 } }, { mem: { 400: 8, 401: 3 }, expect: { Same: 0 } }],
+  model: 'LDD 400\nCMP 401\nJPE 105\nLDM #0\nJMP 106\nLDM #1\nSTO Same\nEND', modelLabels: { Same: '' },
+  hint: 'Load 400, compare with 401. Two branches: one loads #1, the other #0; both then reach the same STO.', explain: 'One way: **LDD 400 · CMP 401 · JPE 105 · LDM #0 · JMP 106 · (105) LDM #1 · (106) STO Same · END**.' },
+{ w: 3, type: 'puzzle', marks: 2, prompt: 'Add up the three values in addresses **400, 401 and 402** and store the total in **Sum**. You **must** use indexed addressing (LDX).', start: 100,
+  ops: ['LDR', 'LDX', 'LDM', 'LDD', 'ADD', 'STO', 'INC', 'CMP', 'JPN', 'END'], labels: [{ label: 'Sum', value: '' }], mem: { 400: 4, 401: 9, 402: 6 }, mustUse: ['LDX'],
+  tests: [{ mem: { 400: 4, 401: 9, 402: 6 }, expect: { Sum: 19 } }, { mem: { 400: 10, 401: 20, 402: 30 }, expect: { Sum: 60 } }],
+  model: 'LDM #0\nSTO Sum\nLDR #0\nLDX 400\nADD Sum\nSTO Sum\nINC IX\nLDD Sum\nLDX 400\nADD Sum\nSTO Sum\nINC IX\nLDX 400\nADD Sum\nSTO Sum\nEND', modelLabels: { Sum: '' },
+  hint: 'Set Sum to 0 and IX to 0. Then three times: LDX 400, ADD Sum, STO Sum, INC IX. A loop with CMP and JPN is a bonus.', explain: 'Each **LDX 400** loads 400 + IX; **INC IX** moves to the next element. A loop that compares IX would do the same in fewer lines.' },
+{ w: 3, type: 'puzzle', marks: 2, prompt: 'Output the word **OK**. ASCII: O = 79, K = 75.', start: 100,
+  ops: ['LDM', 'OUT', 'END'], labels: [], mem: {}, tests: [{ mem: {}, expectOut: 'OK' }],
+  model: 'LDM #79\nOUT\nLDM #75\nOUT\nEND', modelLabels: {},
+  hint: 'Load the code with LDM #n, then OUT.', explain: '**LDM #79 · OUT · LDM #75 · OUT · END**.' },
+
+// ── BOSS: exam-style questions
+{ w: 4, type: 'puzzle', marks: 7, prompt: 'Write assembly language code, using only the given instruction set to: store the value stored in location 480 as labelled variable **P** · store the denary value 75 as labelled variable **Q** · subtract the value stored in variable Q from the value stored in variable P · add the value stored in location 512 to the current value in the Accumulator · store the result in variable **Result**. [7]', start: 100,
+  ops: ['LDM', 'LDD', 'LDI', 'ADD', 'SUB', 'STO', 'END'], allowImm: true, labels: [{ label: 'P', value: '' }, { label: 'Q', value: '' }, { label: 'Result', value: '' }], mem: { 480: 200, 512: 18 },
+  tests: [{ mem: { 480: 200, 512: 18 }, expect: { P: 200, Q: 75, Result: 143 } }, { mem: { 480: 30, 512: 60 }, expect: { P: 30, Q: 75, Result: 15 } }],
+  model: 'LDD 480\nSTO P\nLDM #75\nSTO Q\nLDD P\nSUB Q\nADD 512\nSTO Result\nEND', modelLabels: { P: '', Q: '', Result: '' },
+  hint: 'After STO Q the Accumulator holds 75, not P. Load P again before you subtract – or store Q first.', explain: 'One way: LDD 480 · STO P · LDM #75 · STO Q · **LDD P** · SUB Q · ADD 512 · STO Result. Values after running: P 200, Q 75, Result 200 − 75 + 18 = **143**.' },
+{ w: 4, type: 'puzzle', marks: 6, prompt: 'Write assembly language code, using only the given instruction set to: store the denary value 32 as a named constant **Limit** · subtract the value contained in address 805 from the constant · store the result in variable **Total**. Show the initialisation of Limit and Total in the label table. [6]', start: 100,
+  ops: ['LDM', 'LDD', 'LDI', 'ADD', 'SUB', 'STO', 'END'], labels: [{ label: 'Limit', value: '' }, { label: 'Total', value: '' }], mem: { 805: 50 },
+  tests: [{ mem: { 805: 50 }, expect: { Limit: 32, Total: -18 } }, { mem: { 805: 12 }, expect: { Limit: 32, Total: 20 } }],
+  model: 'LDM #32\nSTO Limit\nSUB 805\nSTO Total\nEND', modelLabels: { Limit: '32', Total: '' },
+  hint: 'The constant comes first: Limit − (contents of 805). After STO Limit the Accumulator still holds 32.', explain: 'Mark points: MP1 LDM #32 · MP2 STO with a labelled address · MP3 SUB 805 (direct addressing) · MP4 the subtraction the right way round: Limit − contents of 805 · MP5 STO Total · MP6 both labels set up (Limit: 32, Total:). LDD Limit before SUB 805 also works.' },
+{ w: 4, type: 'mcq', prompt: 'The address 805 contains the value 50. **State** the value of Total after the code in part (a) has executed. [1]', choices: ['−18', '18', '82', '32'], answer: 0,
+  hint: '32 − 50.', explain: '32 − 50 = **−18** [1].' },
+{ w: 4, type: 'puzzle', marks: 7, prompt: 'Write assembly language code, using only the given instruction set to: store the contents of location 250 as labelled variable **M** · store the contents of location 610 as labelled variable **Ptr** · subtract the value stored in variable M from the value stored in the address contained in variable Ptr · store the result in variable **Answer**. [7]', start: 100,
+  ops: ['LDM', 'LDD', 'LDI', 'ADD', 'SUB', 'STO', 'END'], labels: [{ label: 'M', value: '' }, { label: 'Ptr', value: '' }, { label: 'Answer', value: '' }], mem: { 250: 14, 610: 700, 700: 90 }, mustUse: ['LDI'],
+  tests: [{ mem: { 250: 14, 610: 700, 700: 90 }, expect: { M: 14, Ptr: 700, Answer: 76 } }, { mem: { 250: 5, 610: 701, 700: 90, 701: 33 }, expect: { M: 5, Ptr: 701, Answer: 28 } }],
+  model: 'LDD 250\nSTO M\nLDD 610\nSTO Ptr\nLDI Ptr\nSUB M\nSTO Answer\nEND', modelLabels: { M: '', Ptr: '', Answer: '' },
+  hint: '"The value stored in the address contained in variable Ptr" – that is indirect addressing: LDI Ptr.', explain: 'LDD 250 · STO M · LDD 610 · STO Ptr · **LDI Ptr** · SUB M · STO Answer. Ptr holds 700, which contains 90; 90 − 14 = **76**.' },
+  ],
+};
+GAME.Q.forEach(q => { if (q.prog) q.progP = P(q.prog); if (q.model) q.modelP = P(q.model); });
+
+// ═══════════════════ SHARED GAME ENGINE (20.1 games) ═══════════════════
+// Needs: GAME = {key, zones, learn, Q, kw, grade(pct, whole)}, IMG = {...}
+const Q = GAME.Q, ZONES = GAME.zones, BOSS = ZONES.length - 1;
+GAME.key = W.key;
+Q.forEach((q, i) => { q.id = i; if (!q.marks) q.marks = 1; });
+
+// ───── helpers
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function md(s) { return String(s).replace(/`([^`]+)`/g, (_, c) => '<code>' + esc(c) + '</code>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); }
+const KW = GAME.kw;
+function hl(line) {
+  let out = '', i = 0; const re = /"(?:[^"\\]|\\.)*"|⟨\d+⟩|#(?![0-9]).*$/g; let m;
+  const kw = s => esc(s).replace(KW, '<span class="tok-k">$1</span>').replace(/(^|[^\w#&])(\d+)\b/g, '$1<span class="tok-n">$2</span>');
+  while ((m = re.exec(line))) { out += kw(line.slice(i, m.index)); const t = m[0];
+    if (t[0] === '"') out += `<span class="tok-s">${esc(t)}</span>`; else if (t[0] === '#') out += `<span class="tok-c">${esc(t)}</span>`; else out += t; i = m.index + t.length; }
+  return out + kw(line.slice(i));
+}
+function codeBlock(lines, opts = {}) {
+  const start = opts.start ?? 1;
+  return '<div class="code">' + lines.map((l, i) => `<div class="cl ${opts.click && opts.click.includes(i) ? 'click' : ''}" data-i="${i}"><span class="ln">${opts.noNum ? '' : (opts.addr ? opts.addr[i] ?? '' : i + start)}</span><span class="tx">${opts.raw ? l : hl(l)}</span></div>`).join('') + '</div>';
+}
+function shuffleSeeded(arr, seed) { const a = arr.slice(); let s = seed * 9301 + 49297; for (let i = a.length - 1; i > 0; i--) { s = (s * 9301 + 49297) % 233280; const j = Math.floor(s / 233280 * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const pad2 = n => String(n).padStart(2, '0');
+
+// ───── saved progress (Revision Hub standard: window.W, localStorage[W.key] = {"best":{"id":score}})
+const LEVEL_ID = z => String(W.levels[z].id);
+const KEY = W.key;
+function levelMax(id) { const L = W.levels.find(l => String(l.id) === String(id)); return L ? L.max : 0; }
+function cleanBest(src) { const out = {}; if (src && typeof src === 'object') for (const k in src) { const v = src[k]; if (typeof v === 'number' && isFinite(v) && levelMax(k) > 0) out[k] = Math.max(0, Math.min(v, levelMax(k))); } return out; }
+function load() {
+  let d = null; try { d = JSON.parse(localStorage.getItem(KEY)); } catch (e) { d = null; }
+  const st = { best: cleanBest(d && d.best) };
+  let migrated = false;
+  (W.legacyKeys || []).forEach(k => {
+    let old = null; try { old = JSON.parse(localStorage.getItem(k)); } catch (e) { old = null; }
+    if (old && old.best && typeof old.best === 'object') {
+      for (const z in old.best) { const b = old.best[z], zi = +z, got = typeof b === 'number' ? b : (b && b.got);
+        if (Number.isInteger(zi) && zi >= 0 && zi < ZONES.length && typeof got === 'number') { const id = LEVEL_ID(zi); st.best[id] = Math.max(st.best[id] || 0, Math.min(got, levelMax(id))); migrated = true; } }
+      if (GAME.migrateExtra) migrated = GAME.migrateExtra(old, st) || migrated;
+    }
+    try { localStorage.removeItem(k); } catch (e) {}
+  });
+  if (migrated) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  return st;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ best: STORE.best })); } catch (e) {} }
+let STORE = load();
+function recordBest(id, sc) { id = String(id); const v = Math.max(0, Math.min(sc, levelMax(id))); if (!(id in STORE.best) || v > STORE.best[id]) { STORE.best[id] = v; save(); } }
+function progressTotals() { return { got: W.levels.reduce((a, l) => a + (STORE.best[String(l.id)] || 0), 0), max: W.levels.reduce((a, l) => a + l.max, 0) }; }
+function resetProgress() {
+  if (!window.confirm('Clear all your saved scores for ' + GAME.name + '? This cannot be undone.')) return;
+  STORE = { best: {} }; try { localStorage.removeItem(KEY); (W.legacyKeys || []).forEach(k => localStorage.removeItem(k)); } catch (e) {}
+  drawZones(); if (GAME.afterReset) GAME.afterReset();
+}
+
+// ───── learn
+function openLearn(z) { const d = GAME.learn[z]; document.getElementById('learn-panel').innerHTML = `<div class="learn-header"><div class="learn-title">${d.title}</div><button class="learn-close" onclick="closeLearn()" aria-label="Close">✕</button></div>${d.html}`; document.getElementById('learn-overlay').classList.add('show'); }
+function closeLearn() { document.getElementById('learn-overlay').classList.remove('show'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLearn(); });
+
+// ───── run state
+let RUN = [], cur = 0, results = [], attempts = 0, answered = false, lastZone = -1, S = {}, runZone = null;
+function setZone(z) { const c = ZONES[z]; document.documentElement.style.setProperty('--led', c.color); document.documentElement.style.setProperty('--led-soft', c.soft); }
+function startRun(z) { runZone = z; RUN = Q.filter(q => z === null || q.w === z); cur = 0; results = []; lastZone = -1; showScreen('screen-game'); document.getElementById('prog-total').textContent = pad2(RUN.reduce((a, q) => a + q.marks, 0)); renderQuestion(); }
+function replay() { startRun(runZone); }
+function toMap() { setZone(0); drawZones(); showScreen('screen-welcome'); }
+function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+function score() { return results.reduce((a, r) => a + r.got, 0); }
+const TYPE_LABEL = { mcq: 'Choose one answer', gaps: 'Complete the code', parsons: 'Put the code in order', bug: 'Find the errors', sort: 'Sort the cards', selfmark: 'Write, then check against the mark points', path: 'Trace the program', steps: 'Answer each step', order: 'Build the answer' };
+const INIT = {}, CHECK = {}, SELF_SUBMIT = new Set(['mcq', 'steps']), RESETTABLE = new Set(['parsons', 'gaps', 'bug', 'path', 'order']);
+
+function drawTabs() { const el = document.getElementById('tabs'); el.style.gridTemplateColumns = `repeat(${RUN.length},1fr)`;
+  el.innerHTML = RUN.map((q, i) => { const r = results[i], pc = ZONES[q.w].color; let cls = 'tab'; if (r) cls += r.got === r.marks ? ' ok' : r.got > 0 ? ' part' : ' miss'; else if (i === cur) cls += ' cur'; return `<span class="${cls}" style="--pc:${pc}" title="Question ${i + 1}"></span>`; }).join(''); }
+
+function renderQuestion() {
+  answered = false; attempts = 0; S = {};
+  const q = RUN[cur], Z = ZONES[q.w]; setZone(q.w);
+  document.getElementById('q-counter').innerHTML = `Question <strong>${cur + 1}</strong> of ${RUN.length}`;
+  document.getElementById('prog-score').textContent = pad2(score()); drawTabs();
+  document.getElementById('q-level').querySelector('span').textContent = `${Z.num}: ${Z.name}`;
+  document.getElementById('q-type').innerHTML = (q.typeLabel || TYPE_LABEL[q.type]) + (q.marks > 1 ? `<span class="marks">${q.marks} marks</span>` : '');
+  let h = '';
+  if (q.w !== lastZone) { lastZone = q.w; h += `<div class="banner ${q.w === BOSS ? 'boss' : ''}">${IMG[Z.img] ? `<img src="${IMG[Z.img]}" alt="">` : ''}<div><div class="bn-lv">${Z.num} · ${Z.topic}</div><div class="bn-name">${Z.name}</div><div class="bn-desc">${Z.desc}</div></div></div>`; }
+  if (q.w === BOSS) h += `<span class="ref">Exam-style question</span>`;
+  if (q.pre) h += q.pre;
+  h += `<p class="prompt">${md(q.prompt)}</p>`;
+  if (q.code && ['mcq', 'selfmark', 'steps', 'order'].includes(q.type)) h += codeBlock(q.code, { start: q.start });
+  h += `<button class="learn-btn" onclick="openLearn(${q.w})">Need a reminder? Open the recap</button>`;
+  h += `<div id="area"></div>`;
+  h += `<div class="actions">${SELF_SUBMIT.has(q.type) ? '' : '<button class="btn btn-check" id="btn-check" onclick="check()">Check answer</button>'}${RESETTABLE.has(q.type) ? '<button class="btn btn-reset" id="btn-reset" onclick="resetQ()">Start again</button>' : ''}<button class="btn btn-hint" onclick="document.getElementById('hint').classList.add('show')">Show hint</button><button class="btn btn-next" id="btn-next" onclick="nextQuestion()">${cur === RUN.length - 1 ? 'See my results' : 'Next question'}</button></div>`;
+  h += `<div class="hint-box" id="hint"><b>Hint:</b> ${md(q.hint)}</div><div class="feedback" id="feedback"></div>`;
+  document.getElementById('q-body').innerHTML = h;
+  INIT[q.type](q);
+}
+function area() { return document.getElementById('area'); }
+function fb(cls, html) { const el = document.getElementById('feedback'); el.className = 'feedback show ' + cls; el.innerHTML = html; }
+function retry(msg) { attempts = 1; fb('retry', '<b>Not quite – you have one more go.</b> ' + (msg || 'Try the hint if you are stuck.')); document.getElementById('hint').classList.add('show'); }
+function resetQ() { if (answered) return; const q = RUN[cur]; const keep = attempts; S = {}; INIT[q.type](q); attempts = keep; }
+function finish(got, q, extra = '') {
+  answered = true; results.push({ got, marks: q.marks, w: q.w, prompt: q.prompt, id: q.id });
+  recordBest(LEVEL_ID(q.w), results.filter(r => r.w === q.w).reduce((a, r) => a + r.got, 0));
+  const full = got === q.marks;
+  const head = full ? (attempts > 0 ? '<b>Correct on your second try.</b> ' : '<b>Correct!</b> ') : (got > 0 ? `<b>${got} out of ${q.marks} marks.</b> ` : '<b>Not this time.</b> ');
+  fb(full ? 'correct' : 'wrong', head + extra + md(q.explain));
+  ['btn-check', 'btn-reset'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = true; });
+  document.getElementById('btn-next').classList.add('show');
+  document.getElementById('prog-score').textContent = pad2(score()); drawTabs();
+  if (full) sparks(document.getElementById('btn-next'), 16);
+}
+function nextQuestion() { cur++; if (cur >= RUN.length) showResults(); else { renderQuestion(); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+function check() { if (answered) return; const q = RUN[cur]; CHECK[q.type](q); }
+
+// ═══════════════════ COMMON QUESTION TYPES ═══════════════════
+// MCQ: choices, answer; choice text in backticks is shown as code
+function choiceHTML(c) { return /^`[\s\S]*`$/.test(c) ? `<span class="mono">${esc(c.slice(1, -1))}</span>` : md(c); }
+INIT.mcq = q => {
+  const order = q.noShuffle ? q.choices.map((_, i) => i) : shuffleSeeded(q.choices.map((_, i) => i), q.id + 7);
+  area().innerHTML = '<div class="choices">' + order.map((i, k) => `<button class="choice-btn" data-i="${i}"><span class="choice-letter">${'ABCDEF'[k]}</span><span>${choiceHTML(q.choices[i])}</span></button>`).join('') + '</div>';
+  area().querySelectorAll('.choice-btn').forEach(btn => btn.onclick = () => { if (answered) return; const i = +btn.dataset.i, ok = i === q.answer;
+    if (!ok && attempts === 0) { btn.classList.add('wrong'); btn.disabled = true; retry(q.wrong && q.wrong[i]); return; }
+    area().querySelectorAll('.choice-btn').forEach(b => { b.disabled = true; const j = +b.dataset.i; if (j === q.answer) b.classList.add('correct'); else if (j === i) b.classList.add('wrong'); });
+    finish(ok ? q.marks : 0, q); });
+};
+
+// PARSONS: lines (in order), distractors
+INIT.parsons = q => { const all = q.lines.map((t, i) => ({ t, k: 'L' + i })).concat((q.distractors || []).map((t, i) => ({ t, k: 'D' + i }))); S.pool = shuffleSeeded(all, q.id + 3); S.ans = []; drawPar(q); };
+function drawPar(q) { const line = (o, i, where) => `<button class="par-line" data-k="${o.k}" data-w="${where}">${where === 'a' ? `<span class="num">${i + 1}</span>` : ''}${esc(o.t)}</button>`;
+  area().innerHTML = `<div class="par-cols"><div><div class="par-h">Lines – tap to add</div><div class="par-box">${S.pool.map((o, i) => line(o, i, 'p')).join('') || '<span style="color:var(--faint)">All lines used</span>'}</div></div><div><div class="par-h">Your code – tap a line to send it back</div><div class="par-box" id="par-ans">${S.ans.map((o, i) => line(o, i, 'a')).join('')}</div></div></div>`;
+  area().querySelectorAll('.par-line').forEach(b => b.onclick = () => { if (answered) return; const k = b.dataset.k;
+    if (b.dataset.w === 'p') { const i = S.pool.findIndex(o => o.k === k); S.ans.push(S.pool.splice(i, 1)[0]); } else { const i = S.ans.findIndex(o => o.k === k); S.pool.push(S.ans.splice(i, 1)[0]); } drawPar(q); }); }
+CHECK.parsons = q => { if (!S.ans.length) return fb('info', 'Tap lines to build your code first.');
+  const ok = S.ans.length === q.lines.length && S.ans.every((o, i) => o.t === q.lines[i]);
+  if (!ok && attempts === 0) { const used = S.ans.filter(o => o.k[0] === 'D').length; return retry(used ? 'You have used a line that is not needed.' : S.ans.length < q.lines.length ? 'Your code is missing a line.' : 'Check the order of your lines.'); }
+  answered = true; S.ans = q.lines.map((t, i) => ({ t, k: 'L' + i })); S.pool = []; drawPar(q); area().querySelectorAll('#par-ans .par-line').forEach(b => b.classList.add('okp'));
+  finish(ok ? q.marks : 0, q, ok ? '' : 'The correct code is shown. '); };
+
+// GAPS: code with ⟨n⟩, gaps [{opts, ans}], optional partial + lines (mark groups)
+INIT.gaps = q => { S.v = q.gaps.map(() => null); S.open = null; drawGaps(q); };
+function drawGaps(q, marked) { let h = '<div class="code">' + q.code.map((l, i) => `<div class="cl"><span class="ln">${q.addr ? q.addr[i] ?? '' : i + 1}</span><span class="tx">${hl(l).replace(/⟨(\d+)⟩/g, (_, n) => { n = +n; const v = S.v[n]; let c = 'gap' + (v !== null ? ' filled' : '') + (S.open === n ? ' open' : ''); if (marked) c += marked[n] ? ' okg' : ' badg'; return `<span class="${c}" data-g="${n}" role="button" tabindex="0">${v !== null ? esc(q.gaps[n].opts[v]) : (q.gaps.length > 1 ? '(' + (n + 1) + ')' : '?')}</span>`; })}</span></div>`).join('') + '</div>';
+  if (S.open !== null && !answered) h += `<div class="picker"><div class="lbl">Choose for gap (${S.open + 1})</div>${q.gaps[S.open].opts.map((o, i) => `<button class="pick" data-o="${i}">${esc(o)}</button>`).join('')}</div>`;
+  area().innerHTML = h;
+  area().querySelectorAll('.gap').forEach(g => { const f = () => { if (answered) return; S.open = +g.dataset.g; drawGaps(q); const p = area().querySelector('.pick'); if (p) p.focus(); }; g.onclick = f; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); f(); } }; });
+  area().querySelectorAll('.pick').forEach(p => p.onclick = () => { S.v[S.open] = +p.dataset.o; S.open = null; drawGaps(q); }); }
+CHECK.gaps = q => { if (S.v.includes(null)) return fb('info', 'Fill every gap first.');
+  const right = q.gaps.map((g, i) => S.v[i] === g.ans); const all = right.every(Boolean);
+  if (!all && attempts === 0) return retry(`${right.filter(Boolean).length} of ${q.gaps.length} gaps are right.`);
+  answered = true; S.open = null; drawGaps(q, right);
+  let got; if (q.partial) got = Math.min(q.marks, q.groups.filter(L => L.every(i => right[i])).length); else got = all ? q.marks : 0;
+  finish(got, q, all ? '' : 'Red gaps are wrong. '); };
+
+// BUG: click wrong lines; bugs [i], fixes {i: text}
+INIT.bug = q => { S.sel = new Set(); drawBug(q); };
+function drawBug(q, marked) { area().innerHTML = codeBlock(q.code, { click: q.code.map((_, i) => i) });
+  area().querySelectorAll('.cl').forEach(row => { const i = +row.dataset.i; if (S.sel.has(i)) row.classList.add('sel');
+    if (marked) { row.classList.remove('sel'); if (q.bugs.includes(i)) { row.classList.add('okl'); row.querySelector('.tx').insertAdjacentHTML('beforeend', `<span class="fix">← ${esc(q.fixes[i])}</span>`); } else if (S.sel.has(i)) row.classList.add('badl'); }
+    row.onclick = () => { if (answered) return; S.sel.has(i) ? S.sel.delete(i) : S.sel.add(i); drawBug(q); }; }); }
+CHECK.bug = q => { if (!S.sel.size) return fb('info', 'Click the lines that contain an error.');
+  const ok = S.sel.size === q.bugs.length && q.bugs.every(b => S.sel.has(b));
+  if (!ok && attempts === 0) { const hit = q.bugs.filter(b => S.sel.has(b)).length; return retry(`${hit} of ${q.bugs.length} error${q.bugs.length > 1 ? 's' : ''} found${S.sel.size > hit ? ', and you have selected a line that is correct' : ''}.`); }
+  answered = true; drawBug(q, true); finish(ok ? q.marks : 0, q); };
+
+// PATH: click the lines whose output appears; selectable, answer
+INIT.path = q => { S.sel = new Set(); drawPath(q); };
+function drawPath(q, marked) { area().innerHTML = codeBlock(q.code, { click: q.selectable }) + '<p style="text-align:center;color:var(--faint);font-size:14px;margin:-6px 0 0">Only lines that can output something are clickable.</p>';
+  area().querySelectorAll('.cl').forEach(row => { const i = +row.dataset.i; if (!q.selectable.includes(i)) return; if (S.sel.has(i)) row.classList.add('sel');
+    if (marked) { row.classList.remove('sel'); if (q.answer.includes(i)) row.classList.add('okl'); else if (S.sel.has(i)) row.classList.add('badl'); }
+    row.onclick = () => { if (answered) return; S.sel.has(i) ? S.sel.delete(i) : S.sel.add(i); drawPath(q); }; }); }
+CHECK.path = q => { if (!S.sel.size) return fb('info', 'Click the lines whose output appears.');
+  const ok = S.sel.size === q.answer.length && q.answer.every(a => S.sel.has(a));
+  if (!ok && attempts === 0) return retry(q.retryMsg || 'Trace it again, one line at a time.');
+  answered = true; drawPath(q, true); finish(ok ? q.marks : 0, q); };
+
+// SORT: bins, cards [{t, b}]
+INIT.sort = q => { S.v = q.cards.map(() => null); drawSort(q); };
+function drawSort(q, marked) { area().innerHTML = '<div class="sort-cards">' + q.cards.map((c, i) => `<div class="scard"><span class="st">${md(c.t)}</span><div class="sbins">${q.bins.map((b, j) => { let cl = 'sbin'; if (marked) { if (j === c.b) cl += ' okb'; else if (S.v[i] === j) cl += ' badb'; } else if (S.v[i] === j) cl += ' sel'; return `<button class="${cl}" data-c="${i}" data-b="${j}">${esc(b)}</button>`; }).join('')}</div></div>`).join('') + '</div>';
+  area().querySelectorAll('.sbin').forEach(b => b.onclick = () => { if (answered) return; S.v[+b.dataset.c] = +b.dataset.b; drawSort(q); }); }
+CHECK.sort = q => { if (S.v.includes(null)) return fb('info', 'Sort every card first.');
+  const right = q.cards.filter((c, i) => S.v[i] === c.b).length, ok = right === q.cards.length;
+  if (!ok && attempts === 0) return retry(`${right} of ${q.cards.length} cards are in the right group.`);
+  answered = true; drawSort(q, true);
+  const got = q.partial ? Math.floor(right * q.marks / q.cards.length) : (ok ? q.marks : 0);
+  finish(got, q); };
+
+// ORDER: tap chips to build an ordered answer. chips [], answer [] (chip texts), prefix, allowNone ('fails')
+INIT.order = q => { S.seq = []; drawOrder(q); };
+function drawOrder(q, marked) {
+  const shown = S.seq.length ? S.seq.map((v, i) => `<span class="v" ${marked ? `style="color:${q.answer[i] === v && S.seq.length === q.answer.length ? 'var(--ok)' : 'var(--bad)'}"` : ''}>${esc(v)}</span>`).join(q.sep ?? ', ') : '<span style="color:var(--faint)">tap the values in order …</span>';
+  area().innerHTML = `<div class="chip-lbl">${md(q.chipLabel || 'Values')}</div><div class="chips">${q.chips.map(c => `<button class="chip ${S.seq.includes(c) && !q.repeat ? 'used' : ''}" data-c="${esc(c)}" ${S.seq.includes(c) && !q.repeat ? 'disabled' : ''}>${esc(c)}</button>`).join('')}</div><div class="ans-line">${q.prefix ? `<span>${esc(q.prefix)} </span>` : ''}${shown}</div>`;
+  area().querySelectorAll('.chip').forEach(b => b.onclick = () => { if (answered) return; S.seq.push(b.dataset.c); drawOrder(q); });
+}
+CHECK.order = q => { if (!S.seq.length) return fb('info', 'Tap the values to build your answer.');
+  const ok = S.seq.length === q.answer.length && S.seq.every((v, i) => v === q.answer[i]);
+  if (!ok && attempts === 0) { const sameSet = S.seq.length === q.answer.length && q.answer.every(v => S.seq.includes(v)); return retry(sameSet ? 'The right values – but check the order.' : S.seq.length < q.answer.length ? 'Something is missing.' : S.seq.length > q.answer.length ? 'You have too many values.' : 'Check each value again.'); }
+  answered = true; drawOrder(q, true); finish(ok ? q.marks : 0, q, ok ? '' : `The answer is ${esc((q.prefix ? q.prefix + ' ' : '') + q.answer.join(q.sep ?? ', '))}. `); };
+
+// STEPS: a chain of small questions answered in order. steps [{say, ask, opts, ans}]
+INIT.steps = q => { S.k = 0; S.right = 0; S.marks = []; drawSteps(q); };
+function drawSteps(q) {
+  area().innerHTML = '<div class="steps">' + q.steps.slice(0, S.k + 1).map((st, i) => {
+    const done = i < S.k; const res = S.marks[i];
+    return `<div class="step ${done ? (res.ok ? 'done' : 'missed') : ''}"><div class="say">Step ${i + 1}${st.say ? ': ' + md(st.say) : ''}</div><div class="ask">${md(st.ask)}</div><div class="opts">${st.opts.map((o, j) => { let c = 'opt'; if (done) { if (j === st.ans) c += ' okc'; else if (j === res.pick) c += ' badc'; } return `<button class="${c}" data-s="${i}" data-o="${j}" ${done || answered ? 'disabled' : ''}>${esc(o)}</button>`; }).join('')}</div>${done && st.note ? `<div class="say" style="margin:8px 0 0">${md(st.note)}</div>` : ''}</div>`;
+  }).join('') + '</div>';
+  area().querySelectorAll('.opt').forEach(b => b.onclick = () => { if (answered) return; const i = +b.dataset.s, j = +b.dataset.o; if (i !== S.k) return;
+    const ok = j === q.steps[i].ans; S.marks[i] = { ok, pick: j }; if (ok) S.right++; S.k++;
+    if (S.k >= q.steps.length) { drawSteps(q); const got = Math.round(S.right * q.marks / q.steps.length); finish(got, q, S.right === q.steps.length ? '' : `${S.right} of ${q.steps.length} steps right. `); }
+    else drawSteps(q); });
+}
+
+// SELF-MARK: points []
+INIT.selfmark = q => { S.revealed = false; area().innerHTML = `<textarea class="ans" id="ans" placeholder="Type your answer here, using the key words…"></textarea><div id="msarea"></div>`; const b = document.getElementById('btn-check'); if (b) b.textContent = 'Show the mark points'; };
+CHECK.selfmark = q => { if (!S.revealed) { const t = document.getElementById('ans').value.trim(); if (t.length < 15) return fb('info', 'Write your answer first – at least a sentence.');
+    S.revealed = true; document.getElementById('ans').readOnly = true;
+    document.getElementById('msarea').innerHTML = `<div class="ms"><h4>Mark points – tick each point your answer makes (max ${q.marks})</h4>${q.points.map((p, i) => `<label><input type="checkbox" data-p="${i}"><span>${md(esc(p))}</span></label>`).join('')}</div>`;
+    document.getElementById('btn-check').textContent = 'Confirm my mark'; fb('info', 'Compare your answer with each point. Tick a point only if your answer says it clearly.'); return; }
+  const ticked = document.querySelectorAll('#msarea input:checked').length; document.querySelectorAll('#msarea input').forEach(x => x.disabled = true);
+  finish(Math.min(q.marks, ticked), q); };
+
+// ═══════════════════ RESULTS + MAP ═══════════════════
+function showResults() { const sc = score(), tot = RUN.reduce((a, q) => a + q.marks, 0); setZone(BOSS);
+  document.getElementById('final-score').innerHTML = `${pad2(sc)}<small>/${pad2(tot)}</small>`; const pct = sc / tot;
+  document.getElementById('grade-msg').textContent = GAME.grade(pct, runZone === null);
+  const zonesHere = [...new Set(RUN.map(q => q.w))];
+  zonesHere.forEach(w => recordBest(LEVEL_ID(w), results.filter(x => x.w === w).reduce((a, x) => a + x.got, 0)));
+  const bd = document.getElementById('breakdown'); bd.style.gridTemplateColumns = `repeat(${Math.min(zonesHere.length, 5)},1fr)`;
+  bd.innerHTML = zonesHere.map(w => { const Z = ZONES[w], r = results.filter(x => x.w === w); return `<div class="bd" style="--lc:${Z.color}"><div class="bd-num">${r.reduce((a, x) => a + x.got, 0)}/${r.reduce((a, x) => a + x.marks, 0)}</div><div class="bd-lbl">${Z.name}</div></div>`; }).join('');
+  document.getElementById('review').innerHTML = results.map((r, i) => { const c = ZONES[r.w].color; const k = r.got === r.marks ? '' : r.got > 0 ? 'part' : 'miss'; const p = r.prompt.replace(/<[^>]+>/g, '').replace(/\*\*/g, ''); const s = p.length > 110 ? p.slice(0, 107) + '…' : p; return `<div class="ri" style="--lc:${c}"><i class="${k}"></i><span><b>Q${i + 1}.</b> ${md(esc(s))}</span><span class="m">${r.got}/${r.marks}</span></div>`; }).join('');
+  showScreen('screen-results'); if (pct >= .65) setTimeout(() => sparks(document.getElementById('final-score'), 70), 300); }
+function sparks(el, n) { if (!el || matchMedia('(prefers-reduced-motion: reduce)').matches) return; const r = el.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const cols = ZONES.map(w => w.color); for (let i = 0; i < n; i++) { const d = document.createElement('div'); d.className = 'spark'; const a = Math.random() * Math.PI * 2, dist = 60 + Math.random() * 160;
+    d.style.left = cx + 'px'; d.style.top = cy + 'px'; d.style.background = cols[i % cols.length]; d.style.setProperty('--dx', Math.cos(a) * dist + 'px'); d.style.setProperty('--dy', Math.sin(a) * dist + 'px');
+    document.body.appendChild(d); setTimeout(() => d.remove(), 1000); } }
+function drawZones() { document.getElementById('zones').innerHTML = ZONES.map((Z, i) => { const qs = Q.filter(q => q.w === i); const m = qs.reduce((a, q) => a + q.marks, 0); const b = STORE.best[LEVEL_ID(i)];
+  return `<div class="zone" style="--lc:${Z.color}"><div class="zone-num">${Z.num}</div><div class="zone-name">${Z.name}</div><div class="zone-topic">${Z.topic}</div><div class="zone-qs">${qs.length} questions · ${m} marks</div><div class="zone-best">${b !== undefined ? 'Best: ' + b + '/' + m : ''}</div><button class="zone-go" onclick="startRun(${i})">${i === BOSS ? GAME.bossGo : 'Enter'}</button></div>`; }).join('');
+  const tot = Q.reduce((a, q) => a + q.marks, 0); document.getElementById('foot').textContent = `${Q.length} questions and ${tot} marks in total. ${GAME.footText}`;
+  const P = progressTotals(); document.getElementById('saved').innerHTML = `<b>Your progress: ${P.got} of ${P.max} marks.</b> Your progress is saved in this browser.`; }
+
+// ═══════ 9618 assembly simulator (one ACC, index register IX) ═══════
+// prog: [{op, opd}] placed from address `start`; data: [{label, value}] placed after the code.
+// Returns {rows, mem, labels, out, err}. rows: {addr, ins, ACC, IX, sto:{addr:val}, out}
+function asmRun(prog, data, memIn, start, maxSteps = 1000) {
+  const mem = {}; for (const k in memIn) mem[+k] = memIn[k];
+  const labels = {}; const code = {};
+  prog.forEach((p, i) => { code[start + i] = p; if (p.label) labels[p.label] = start + i; });
+  let a = start + prog.length;
+  (data || []).forEach(d => { labels[d.label] = a; mem[a] = d.value === '' || d.value == null ? null : +d.value; a++; });
+  const rows = []; let acc = 0, ix = 0, flag = null, pc = start, out = '';
+  const isImm = s => /^#-?\d+$/.test(s) || /^B[01]+$/.test(s) || /^&[0-9A-Fa-f]+$/.test(s);
+  const imm = s => s[0] === '#' ? parseInt(s.slice(1), 10) : s[0] === 'B' ? parseInt(s.slice(1), 2) : parseInt(s.slice(1), 16);
+  const addr = s => { if (s in labels) return labels[s]; if (/^\d+$/.test(s)) return +s; throw new Error(`"${s}" is not an address or a label`); };
+  const val = s => (s in labels) ? read(labels[s]) : isImm(s) ? imm(s) : read(addr(s));
+  const read = n => { if (mem[n] === undefined || mem[n] === null) throw new Error(`address ${n} is empty`); return mem[n]; };
+  try {
+    for (let step = 0; step < maxSteps; step++) {
+      const c = code[pc]; if (!c) throw new Error(`the program ran past its last instruction (address ${pc}) – it needs END`);
+      const op = c.op, o = (c.opd || '').trim(); let nxt = pc + 1, sto = {}, ch = '';
+      switch (op) {
+        case 'LDM': if (!isImm(o)) throw new Error('LDM needs a number such as #5'); acc = imm(o); break;
+        case 'LDD': acc = read(addr(o)); break;
+        case 'LDI': acc = read(read(addr(o))); break;
+        case 'LDX': acc = read(addr(o) + ix); break;
+        case 'LDR': if (!isImm(o)) throw new Error('LDR needs a number such as #0'); ix = imm(o); break;
+        case 'MOV': ix = acc; break;
+        case 'STO': { const t = addr(o); mem[t] = acc; sto[t] = acc; break; }
+        case 'ADD': acc = acc + val(o); break;
+        case 'SUB': acc = acc - val(o); break;
+        case 'INC': if (o === 'ACC') acc++; else if (o === 'IX') ix++; else throw new Error('INC needs ACC or IX'); break;
+        case 'DEC': if (o === 'ACC') acc--; else if (o === 'IX') ix--; else throw new Error('DEC needs ACC or IX'); break;
+        case 'JMP': nxt = addr(o); break;
+        case 'CMP': flag = acc === val(o); break;
+        case 'CMI': flag = acc === read(read(addr(o))); break;
+        case 'JPE': if (flag === null) throw new Error('JPE needs a CMP first'); if (flag) nxt = addr(o); break;
+        case 'JPN': if (flag === null) throw new Error('JPN needs a CMP first'); if (!flag) nxt = addr(o); break;
+        case 'OUT': ch = String.fromCharCode(acc); out += ch; break;
+        case 'END': rows.push({ addr: pc, ins: 'END', ACC: acc, IX: ix, sto, out: '' }); return { rows, mem, labels, out, err: null };
+        default: throw new Error(`unknown opcode ${op}`);
+      }
+      rows.push({ addr: pc, ins: (op + ' ' + o).trim(), ACC: acc, IX: ix, sto, out: ch });
+      pc = nxt;
+    }
+    throw new Error('the program did not reach END in ' + maxSteps + ' steps – is there an endless loop?');
+  } catch (e) { return { rows, mem, labels, out, err: e.message }; }
+}
+if (typeof module !== 'undefined') module.exports = { asmRun };
+// ═══════ G3 types: trace table, assembly puzzle ═══════
+TYPE_LABEL.trace = 'Trace the program'; TYPE_LABEL.puzzle = 'Write the program';
+RESETTABLE.add('trace'); RESETTABLE.add('puzzle');
+const memHTML = (mem, hl) => `<div class="mem">${Object.keys(mem).sort((a, b) => a - b).map(k => `<div class="memc ${hl && hl.includes(+k) ? 'chg' : ''}"><small>${k}</small>${mem[k]}</div>`).join('') || '<span style="color:var(--faint)">No memory values needed</span>'}</div>`;
+
+// TRACE
+INIT.trace = q => {
+  const r = asmRun(q.progP, [], q.mem, q.start); if (r.err) throw new Error('trace program error: ' + r.err);
+  // expected cells per row: {col: {v, changed}}
+  let prev = { ACC: null, IX: null }; const memNow = Object.assign({}, q.mem);
+  S.exp = r.rows.map(row => { const e = {};
+    q.cols.forEach(c => {
+      if (c === 'ACC' || c === 'IX') { const v = row[c], ch = prev[c] === null ? v !== 0 : v !== prev[c]; e[c] = { v, ch }; }
+      else if (c === 'OUT') e[c] = { v: row.out, ch: row.out !== '' };
+      else { const a = +c; const ch = a in row.sto; e[c] = { v: ch ? row.sto[a] : memNow[a], ch }; if (ch) memNow[a] = row.sto[a]; }
+    });
+    prev = { ACC: row.ACC, IX: row.IX }; return e; });
+  const keep = r.rows.map(x => x.ins !== 'END'); S.exp = S.exp.filter((_, i) => keep[i]); S.rows = r.rows.filter((_, i) => keep[i]); S.val = S.rows.map(() => ({})); drawTrace(q);
+};
+function drawTrace(q, marked) {
+  const lines = q.progP.map(p => (p.op + ' ' + p.opd).trim()); const addr = q.progP.map((_, i) => q.start + i);
+  let h = codeBlock(lines, { addr }) + '<div class="chip-lbl">Memory before the program runs</div>' + memHTML(q.mem);
+  h += `<div style="overflow-x:auto"><table class="tt"><tr><th>Address</th><th>Instruction</th>${q.cols.map(c => `<th>${c === 'OUT' ? 'Output' : c}</th>`).join('')}</tr>`;
+  S.rows.forEach((row, i) => {
+    h += `<tr><td class="fixed">${row.addr}</td><td class="ins">${esc(row.ins)}</td>` + q.cols.map(c => { const v = S.val[i][c] ?? ''; let cls = ''; if (marked) cls = cellOK(S.exp[i][c], v) ? 'okt' : 'badt';
+      return `<td><input class="${cls}" data-r="${i}" data-c="${c}" value="${esc(v)}" ${answered ? 'readonly' : ''} aria-label="Row ${i + 1} ${c}" ${c === 'OUT' ? 'maxlength="1"' : 'inputmode="numeric"'}></td>`; }).join('') + '</tr>';
+  });
+  h += '</table></div><p style="color:var(--faint);font-size:14px;margin:-6px 0 0">Leave a cell empty if the value does not change.</p>';
+  area().innerHTML = h;
+  area().querySelectorAll('.tt input').forEach(inp => inp.oninput = () => { S.val[+inp.dataset.r][inp.dataset.c] = inp.value.trim(); });
+}
+function cellOK(e, v) { v = (v ?? '').trim(); if (v === '') return !e.ch; if (typeof e.v === 'number') return +v === e.v && /^-?\d+$/.test(v); return v.toUpperCase() === String(e.v).toUpperCase(); }
+CHECK.trace = q => {
+  const rowOK = S.exp.map((e, i) => q.cols.every(c => cellOK(e[c], S.val[i][c])));
+  const right = rowOK.filter(Boolean).length;
+  if (right === 0 && S.val.every(v => Object.values(v).every(x => !x))) return fb('info', 'Fill in the trace table first.');
+  if (right < rowOK.length && attempts === 0) { drawTrace(q, true); return retry(`${right} of ${rowOK.length} rows are fully right. Red cells are wrong.`); }
+  answered = true;
+  S.val = S.exp.map(e => { const o = {}; q.cols.forEach(c => { o[c] = e[c].ch ? String(e[c].v) : ''; }); return o; });
+  drawTrace(q, true);
+  finish(Math.floor(right * q.marks / rowOK.length), q, right === rowOK.length ? '' : 'The correct trace is shown. ');
+};
+
+// PUZZLE
+INIT.puzzle = q => { S.prog = [{ op: q.ops[0], opd: '' }, { op: q.ops[0], opd: '' }, { op: 'END', opd: '' }]; S.lab = {}; q.labels.forEach(l => S.lab[l.label] = l.value); S.log = ''; drawPuzzle(q); };
+function drawPuzzle(q, marked) {
+  let h = `<details open style="margin:0 0 12px"><summary style="cursor:pointer;color:var(--dim)">Instruction set for this question</summary><table class="ltable instr-ref" style="margin-top:8px">${q.ops.map(o => { let t = ISET[o]; if (!q.allowImm && (o === 'ADD' || o === 'SUB')) t = t.replace(` / ${o} #n`, ''); const [a, b] = t.split(' – '); return `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`; }).join('')}</table></details>`;
+  h += '<div class="chip-lbl">Memory</div>' + memHTML(q.mem);
+  h += '<div class="chip-lbl">Your program</div><div class="asm-ed">' + S.prog.map((p, i) => `<div class="asm-row"><span class="ad">${q.start + i}</span><select data-i="${i}" aria-label="Opcode for line ${i + 1}" ${answered ? 'disabled' : ''}>${q.ops.map(o => `<option ${o === p.op ? 'selected' : ''}>${o}</option>`).join('')}</select><input data-i="${i}" value="${esc(p.opd)}" placeholder="${['END', 'OUT', 'MOV'].includes(p.op) ? '' : 'operand'}" aria-label="Operand for line ${i + 1}" ${answered || ['END', 'OUT'].includes(p.op) ? 'disabled' : ''}><button class="del" data-i="${i}" aria-label="Delete line ${i + 1}" ${answered ? 'disabled' : ''}>✕</button></div>`).join('') + '</div>';
+  h += `<div class="asm-tools"><button class="btn-run" id="addl" ${answered ? 'disabled' : ''}>+ Add a line</button><button class="btn-run" id="runp">▶ Run it</button></div>`;
+  if (q.labels.length) h += `<div class="chip-lbl">Label table (stored after the code)</div><table class="tt" style="width:auto;min-width:280px"><tr><th>Label</th><th>Address</th><th>Initial contents</th></tr>${q.labels.map((l, i) => `<tr><td>${esc(l.label)}:</td><td class="fixed">${q.start + S.prog.length + i}</td><td><input data-l="${esc(l.label)}" value="${esc(S.lab[l.label] ?? '')}" ${answered ? 'readonly' : ''} aria-label="Initial contents of ${esc(l.label)}"></td></tr>`).join('')}</table>`;
+  if (S.log) h += `<div class="runlog">${S.log}</div>`;
+  area().innerHTML = h;
+  area().querySelectorAll('.asm-row select').forEach(s => s.onchange = () => { S.prog[+s.dataset.i].op = s.value; if (['END', 'OUT'].includes(s.value)) S.prog[+s.dataset.i].opd = ''; drawPuzzle(q); });
+  area().querySelectorAll('.asm-row input').forEach(s => s.oninput = () => { S.prog[+s.dataset.i].opd = s.value; });
+  area().querySelectorAll('.asm-row .del').forEach(b => b.onclick = () => { if (S.prog.length > 1) { S.prog.splice(+b.dataset.i, 1); drawPuzzle(q); } });
+  area().querySelectorAll('input[data-l]').forEach(s => s.oninput = () => { S.lab[s.dataset.l] = s.value.trim(); });
+  const add = document.getElementById('addl'); if (add) add.onclick = () => { if (S.prog.length < 24) { S.prog.splice(S.prog.length - (S.prog[S.prog.length - 1].op === 'END' ? 1 : 0), 0, { op: q.ops[0], opd: '' }); drawPuzzle(q); } };
+  document.getElementById('runp').onclick = () => { const r = puzzleRun(q, q.mem); S.log = r.msg; drawPuzzle(q); };
+}
+function normProg(q) {
+  const names = q.labels.map(l => l.label);
+  return S.prog.map(p => { let o = (p.opd || '').trim(); const hit = names.find(n => n.toLowerCase() === o.toLowerCase()); if (hit) o = hit; if (['INC', 'DEC', 'MOV'].includes(p.op)) o = o.toUpperCase(); return { op: p.op, opd: o, label: '' }; });
+}
+function puzzleProblem(q, prog) {
+  for (const p of prog) {
+    if (!q.ops.includes(p.op)) return `${p.op} is not in this instruction set.`;
+    if (!q.allowImm && ['ADD', 'SUB'].includes(p.op) && p.opd.startsWith('#')) return `${p.op} #n is not in this instruction set – store the number at a label first.`;
+    if (['LDD', 'LDI', 'LDX', 'STO', 'ADD', 'SUB', 'JMP', 'JPE', 'JPN', 'CMP'].includes(p.op) && !p.opd) return `${p.op} needs an operand.`;
+  }
+  for (const m of q.mustUse || []) if (!prog.some(p => p.op === m)) return `This question asks you to use ${m}.`;
+  return null;
+}
+function puzzleRun(q, mem) {
+  const prog = normProg(q); const prob = puzzleProblem(q, prog); if (prob) return { ok: false, msg: esc(prob) };
+  const data = q.labels.map(l => ({ label: l.label, value: S.lab[l.label] === '' ? null : S.lab[l.label] }));
+  if (data.some(d => d.value !== null && !/^-?\d+$/.test(String(d.value)))) return { ok: false, msg: 'Initial contents in the label table must be whole numbers (or empty).' };
+  const r = asmRun(prog, data, mem, q.start);
+  let msg = r.rows.map(x => `${x.addr}  ${x.ins.padEnd(12)} ACC=${x.ACC}${prog.some(p => /X$|IX/.test(p.op + p.opd)) ? '  IX=' + x.IX : ''}${Object.keys(x.sto).length ? '  [' + Object.keys(x.sto).map(k => (Object.keys(r.labels).find(l => r.labels[l] === +k) || k) + '] ← ' + x.sto[k]).join(', ') : ''}${x.out ? '  output ' + x.out : ''}`).join('\n');
+  if (r.err) msg += `\n⚠ ${r.err}`;
+  else msg += '\n\nAfter running: ' + (q.labels.map(l => `${l.label} = ${r.mem[r.labels[l.label]] ?? '(empty)'}`).join(' · ') || '') + (r.out ? `  Output: ${r.out}` : '');
+  return { ok: !r.err, r, msg: esc(msg) };
+}
+CHECK.puzzle = q => {
+  const prog = normProg(q); const prob = puzzleProblem(q, prog); if (prob && attempts === 0) return retry(esc(prob));
+  let failed = prob ? 'x' : null, detail = '';
+  if (!prob) for (const t of q.tests) {
+    const res = puzzleRun(q, t.mem); if (!res.ok) { failed = 'err'; detail = 'Your program stopped with an error. Press Run it to see where.'; break; }
+    const r = res.r; const bad = [];
+    for (const k in t.expect || {}) if (r.mem[r.labels[k]] !== t.expect[k]) bad.push(`${k} should be ${t.expect[k]}`);
+    for (const a in t.expectAddr || {}) if (r.mem[+a] !== t.expectAddr[a]) bad.push(`address ${a} should be ${t.expectAddr[a]}`);
+    if (t.expectOut !== undefined && r.out !== t.expectOut) bad.push(`the output should be ${t.expectOut}`);
+    if (bad.length) { failed = 'test'; detail = `With memory ${Object.entries(t.mem).map(([a, v]) => a + ' = ' + v).join(', ') || '(empty)'}: ${bad.join('; ')}.`; break; }
+  }
+  if (failed && attempts === 0) return retry(detail || 'Check your program.');
+  answered = true; drawPuzzle(q);
+  finish(failed ? 0 : q.marks, q, failed ? `${detail} ` : 'Your program passed every test. ');
+};
+
+// ═══════ hero: a tiny processor running ═══════
+(function hero() {
+  const el = document.getElementById('hero'); let t = 0;
+  const prog = ['LDD 300', 'ADD 301', 'STO 302', 'END'], acc = ['?', '12', '20', '20', '20'];
+  const draw = () => {
+    const pc = Math.min(t, 3);
+    let s = `<svg viewBox="0 0 640 160" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An assembly program running: the accumulator becomes 20">`;
+    s += `<rect x="20" y="14" width="250" height="132" rx="12" fill="#060B24" stroke="#2A3A7A" stroke-width="2"/>`;
+    prog.forEach((l, i) => { s += `<text x="40" y="${44 + i * 28}" font-family="IBM Plex Mono" font-size="16" fill="${i === pc ? '#FFD84D' : '#7A86B8'}">${100 + i}  ${l}</text>`; });
+    s += `<rect x="300" y="44" width="130" height="72" rx="12" fill="#16214F" stroke="#4D6BFF" stroke-width="2.5"/><text x="316" y="68" font-family="Space Grotesk" font-size="14" fill="#B4BEE6">ACC</text><text x="365" y="102" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="28" fill="#FFD84D">${acc[t] ?? '20'}</text>`;
+    [['300', '12'], ['301', '8'], ['302', t >= 3 ? '20' : '']].forEach((m, i) => { s += `<g transform="translate(${460},${18 + i * 44})"><rect width="160" height="36" rx="8" fill="${i === 2 && t >= 3 ? '#FFE8A3' : '#F4F6FF'}"/><text x="12" y="24" font-family="IBM Plex Mono" font-size="15" fill="#5B6690">${m[0]}</text><text x="120" y="24" text-anchor="middle" font-family="IBM Plex Mono" font-weight="600" font-size="16" fill="#151B3A">${m[1]}</text></g>`; });
+    el.innerHTML = s + '</svg>';
+  };
+  draw(); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => { t = (t + 1) % 6; draw(); }, 900);
+})();
+
+drawZones();
+</script>
+
+<script id="cshub-progress">
+(function(){
+
+var C=window.CSHUB, P='cshub-progress';
+function report(sum){ try{ var all=JSON.parse(localStorage.getItem(P)||'{}')||{}, id=C.course+'/'+C.folder;
+  if(sum&&(sum.a>0||sum.s>0)){ sum.t=Date.now(); all[id]=sum; } else delete all[id];
+  localStorage.setItem(P,JSON.stringify(all)); }catch(e){} }
+function LEVELS(){ return W.levels; }
+
+function store(){ try{ return (JSON.parse(localStorage.getItem(C.key))||{}).best||{}; }catch(e){ return {}; } }
+function summary(){ var b=store(), s=0, a=0, m=0, n=0;
+  LEVELS().forEach(function(L){ n++; m+=L.max; var v=b[L.id]; if(typeof v==='number'&&v>0){ a++; s+=Math.min(v,L.max); } });
+  return {s:s,m:m,a:a,q:n,u:'levels'}; }
+var last=null;
+function tick(){ if(window.__cshubReset) return; try{ var s=localStorage.getItem(C.key); if(s!==last){ last=s; report(summary()); } }catch(e){} }
+C.clear=function(){ try{ localStorage.removeItem(C.key); (C.legacy||[]).forEach(function(k){ localStorage.removeItem(k); }); }catch(e){} };
+tick(); setInterval(tick,2000); addEventListener('pagehide',tick);
+
+})();
+
+(function(){var b=document.querySelector('#cshub-bar .cshub-reset');if(!b)return;b.addEventListener('click',function(){
+ if(!confirm('Reset your progress in this resource? Your saved answers and scores here will be cleared.'))return;
+ window.__cshubReset=true; var C=window.CSHUB; try{ if(C.clear) C.clear(); var all=JSON.parse(localStorage.getItem('cshub-progress')||'{}'); delete all[C.course+'/'+C.folder]; localStorage.setItem('cshub-progress',JSON.stringify(all)); }catch(e){}
+ location.reload(); });})();
+</script>
+</body>
+</html>
