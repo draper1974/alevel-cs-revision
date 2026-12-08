@@ -16,6 +16,10 @@ Live site: https://draper1974.github.io/alevel-cs-revision/ · All courses: http
 | `ch17-whose-key/` | Whose Key? | 17 Security – Encryption Keys (Part 2) | 3 |
 | `ch17-be-eve/` | Be Eve | 17 Security – Attacks and Defences (Part 3) | 3 |
 | `ch18-machine-minds/` | Machine Minds | 18 Artificial Intelligence | 3 |
+| `ch20-class-act/` | Class Act | 20 Further Programming – Object-Oriented Programming (Part 1) | 4 |
+| `ch20-object-factory/` | Object Factory | 20 Further Programming – OOP in Python (Part 2) | 4 |
+| `ch20-machine-room/` | The Machine Room | 20 Further Programming – Low-Level and Imperative Programming (Part 3) | 4 |
+| `ch20-case-closed/` | Case Closed | 20 Further Programming – Declarative Programming (Part 4) | 4 |
 
 ## Adding a new resource
 1. Create a new lowercase folder, e.g. `ch19-new-resource/`.
