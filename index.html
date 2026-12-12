@@ -19,128 +19,230 @@
 <link rel="apple-touch-icon" href="https://draper1974.github.io/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=TASA+Orbiter:wght@400;500;700&family=Geist+Mono:wght@500&display=swap" rel="stylesheet">
+<script>(function(){var m=null;try{m=localStorage.getItem('cshub-mode')}catch(e){}document.documentElement.setAttribute('data-mode',/^(light|dark|disco)$/.test(m||'')?m:'disco')})();</script>
 <style>
-  :root{--ink:#16213a;--muted:#4f5a6c;--bg:#DCE5EC;--blue:#2C6BAA;--gold:#F0B866;--card:#fff;--line:#e2e6ef;}
+  :root{--bg:#080808;--panel:#0E0E0E;--panel-2:#151515;--line:#222;--rule:#1C1C1C;--outline:#2A2A2A;
+    --text:#EDEBE5;--muted:#979D97;--dim:#7E847E;--accent:#FBD509;--accent-hover:#FFE34D;--pink:#FF6B8A;
+    --font:'TASA Orbiter',Arial,sans-serif;--mono:'Geist Mono',ui-monospace,Menlo,monospace;
+    --specks:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='%23EDEBE5'%3E%3Crect x='12' y='30' width='1' height='1' opacity='.45'/%3E%3Crect x='71' y='9' width='2' height='2' opacity='.3'/%3E%3Crect x='133' y='51' width='1' height='1' opacity='.5'/%3E%3Crect x='201' y='22' width='1' height='1' opacity='.35'/%3E%3Crect x='44' y='96' width='1' height='1' opacity='.3'/%3E%3Crect x='170' y='118' width='2' height='2' opacity='.25'/%3E%3Crect x='98' y='147' width='1' height='1' opacity='.45'/%3E%3Crect x='226' y='171' width='1' height='1' opacity='.4'/%3E%3Crect x='19' y='190' width='2' height='2' opacity='.2'/%3E%3Crect x='141' y='214' width='1' height='1' opacity='.35'/%3E%3Crect x='63' y='229' width='1' height='1' opacity='.3'/%3E%3C/g%3E%3Cg fill='%23FBD509'%3E%3Crect x='112' y='83' width='1' height='1' opacity='.45'/%3E%3Crect x='212' y='77' width='2' height='2' opacity='.25'/%3E%3Crect x='31' y='141' width='1' height='1' opacity='.4'/%3E%3Crect x='183' y='201' width='1' height='1' opacity='.35'/%3E%3C/g%3E%3C/svg%3E");}
   *{box-sizing:border-box}
-  body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
-  header{position:relative;background:var(--blue);box-shadow:inset 0 -2px 0 #255E98;color:#fff;padding:48px 20px 56px;text-align:center}
-  header h1{font-family:Outfit,sans-serif;font-weight:800;font-size:clamp(28px,5vw,44px);margin:0 0 8px;letter-spacing:-.5px}
-  header p{margin:0 auto;max-width:640px;opacity:.95;font-size:17px}
-  .badge{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:4px 14px;font-size:13px;font-weight:600;letter-spacing:.5px;margin-bottom:16px}
-  a.back{position:absolute;top:16px;left:20px;color:#fff;text-decoration:none;font-size:14px;font-weight:600;opacity:.95;padding:4px 10px;border-radius:8px}
-  a.back:hover,a.back:focus-visible{opacity:1;background:rgba(255,255,255,.14);outline:none}
-  main{max-width:1100px;margin:28px auto 0;padding:0 20px 60px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
-  a.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;box-shadow:0 2px 6px rgba(20,30,60,.06);transition:transform .15s,box-shadow .15s}
-  a.card:hover,a.card:focus-visible{transform:translateY(-3px);box-shadow:0 10px 24px rgba(20,30,60,.14);outline:none}
-  .band{height:8px;background:var(--c)}
-  .body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
-  .ch{font-family:Outfit,sans-serif;font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--c)}
-  .card h2{font-family:Outfit,sans-serif;font-size:22px;margin:0;line-height:1.2}
-  .topic{font-weight:600;color:var(--ink);font-size:15px}
-  .desc{color:var(--muted);font-size:14px;margin:0;flex:1}
-  .meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
-  .paper{background:#eef1f7;border-radius:6px;padding:2px 8px;font-weight:600}
-  .play{font-weight:700;color:var(--c)}
-  footer{text-align:center;color:var(--muted);font-size:13px;padding:0 20px 40px}
-  @media (max-width:560px){a.back{position:static;display:inline-block;margin-bottom:14px}}
+  html,body{margin:0;background:var(--bg)}
+  body{font:400 15px/1.6 var(--font);color:var(--text)}
+  a{color:var(--text)}
+  a:focus-visible,button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
 
-  .filters{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:20px 0 0}
-  .filters button{font:600 14px Inter,system-ui,sans-serif;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 16px;cursor:pointer}
-  .filters button:hover{background:rgba(255,255,255,.2)}
-  .filters button[aria-pressed="true"]{background:#fff;color:var(--blue);border-color:#fff}
-  .filters button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  .mine{display:grid;justify-content:center;gap:8px;margin:18px auto 0;font-size:15px;opacity:.95}
-  .mine-h{text-align:center}
-  .mine .prow{display:grid;grid-template-columns:auto minmax(90px,180px) 3.2em;gap:12px;align-items:center}
-  .mine .pn{text-align:right}
-  .mine .track{height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden}
-  .mine .fill{height:100%;background:var(--gold);border-radius:4px}
-  .prog{margin-top:8px}
-  .prog .track{height:6px;border-radius:3px;background:#eef1f7;overflow:hidden}
-  .prog .fill{height:100%;border-radius:3px;background:var(--c)}
-  .prog .lbl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:5px}
-  .prog .lbl b{color:var(--ink);font-weight:600}
+  /* top bar, as on the landing page */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:6px 20px;padding:16px 32px;border-bottom:1px solid var(--rule)}
+  a.back{min-height:44px;display:inline-flex;align-items:center;font-size:11px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
+  a.back:hover{color:var(--accent-text)}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;letter-spacing:-.02em}
+  .mark{display:inline-flex;gap:3px}
+  .mark i{width:6px;height:16px;background:var(--accent)}
+  .mark i:nth-child(2){background:var(--text)}
+  .mark i:nth-child(3){background:var(--muted)}
+
+  /* intro, with the star specks */
+  header{background-image:var(--specks);border-bottom:1px solid var(--rule)}
+  .intro{max-width:1100px;margin:0 auto;padding:48px 32px 40px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+  .badge{grid-column:1;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-text)}
+  header h1{grid-column:1;margin:0;font-weight:700;font-size:clamp(32px,5vw,48px);line-height:1.06;letter-spacing:-.035em;text-wrap:balance}
+  header p{grid-column:1;margin:0;max-width:56ch;color:var(--muted)}
+  .side{grid-column:2;grid-row:1 / span 3;display:flex;flex-direction:column;gap:18px;align-self:end}
+
+  /* the student's own progress (added by the script) */
+  .mine{display:grid;gap:8px;border:1px solid var(--line);background:var(--panel);padding:14px 16px;font-size:13px}
+  .mine-h{color:var(--muted);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+  .mine-h b{color:var(--text);font-weight:500}
+  .mine .prow{display:grid;grid-template-columns:auto minmax(80px,1fr) 3.2em;gap:12px;align-items:center}
+  .mine .pn{color:var(--muted)}
+  .mine .pp{text-align:right;font-family:var(--mono);font-size:12px}
+  .mine .pp b{font-weight:500;color:var(--accent-text)}
+  .mine .track{height:4px;background:var(--outline);overflow:hidden}
+  .mine .fill{height:100%;background:var(--accent)}
+
+  /* paper filters, like the landing page's course tabs */
+  .filters{display:flex;gap:4px}
+  .filters button{flex:1;min-height:44px;padding:0 12px;border:1px solid var(--outline);background:transparent;color:var(--muted);cursor:pointer;font:inherit;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+  .filters button:hover{color:var(--text);border-color:var(--muted)}
+  .filters button[aria-pressed="true"]{background:var(--text);border-color:var(--text);color:var(--bg)}
+
+  /* resource cards */
+  main{max-width:1100px;margin:32px auto 0;padding:0 32px 56px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  a.card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c);text-decoration:none;color:inherit}
+  a.card:hover{border-color:var(--muted);border-top-color:var(--c)}
+  a.card:hover h2,a.card:focus-visible h2{color:var(--accent-text)}
+  a.card:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+  .band{display:none}
+  .body{padding:18px 20px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .ch{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+  .card h2{margin:2px 0 0;font-size:22px;font-weight:700;line-height:1.2;letter-spacing:-.02em}
+  .topic{font-weight:500;font-size:15px}
+  .desc{margin:2px 0 0;color:var(--muted);font-size:14px;line-height:1.5;flex:1}
+  .meta{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+  .paper{color:var(--muted)}
+  .play{color:var(--text)}
+  a.card:hover .play,a.card:focus-visible .play{color:var(--accent-text)}
+  .prog{margin-top:10px}
+  .prog .track{height:2px;background:var(--outline);overflow:hidden}
+  .prog .fill{height:100%;background:var(--c)}
+  .prog .lbl{display:flex;justify-content:space-between;margin-top:6px;font-size:12px;color:var(--muted)}
+  .prog .lbl b{color:var(--text);font-weight:500;font-family:var(--mono)}
   a.card[hidden]{display:none}
-footer .disc{display:block;margin-top:6px;font-size:12px}
+
+  footer{border-top:1px solid var(--rule);padding:14px 32px 28px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
+  footer .disc{display:block;margin-top:6px}
+
+  @media (max-width:860px){
+    .intro{grid-template-columns:minmax(0,1fr);padding:36px 20px 28px}
+    .side{grid-column:1;grid-row:auto}
+    .top{padding:12px 20px}
+    main{padding:0 20px 48px;margin-top:24px}
+    footer{padding:14px 20px 28px}
+  }
+  @media (max-width:420px){
+    .brand{font-size:15px}
+    .grid{grid-template-columns:minmax(0,1fr)}
+  }
+
+  /* ===== Colour modes . The tokens above are dark; light and disco redefine them. Disco is what a first-time visitor sees (the script in the head). ===== */
+  :root{--accent-text:var(--accent);--accent-text-hover:var(--accent-hover);--on-accent:#080808;--focus:var(--accent);--fill-edge:var(--accent);
+    --speck-a:#FBD509;--speck-b:#EDEBE5;--dot-on:#FBD509;--dot-done:#EDEBE5;--dot-off:#3A3D3A;--ring:#262626;color-scheme:dark;
+    --d1:#EDEBE5;--d2:#6E746E;--d3:#FBD509;--d4:#979D97;--d5:#50554F}
+  :root[data-mode=light]{color-scheme:light;
+    --bg:#F3F5F4;--panel:#FFFFFF;--panel-2:#E9EDEB;--line:#CFD5D2;--rule:#D8DDDA;--outline:#8B938F;
+    --text:#111417;--muted:#4E5653;--dim:#5C6461;--accent:#FBD509;--accent-hover:#FFE34D;--pink:#B0123F;--off:#C3CAC6;
+    --accent-text:#6B5400;--accent-text-hover:#111417;--focus:#111417;--fill-edge:#111417;
+    --speck-a:#111417;--speck-b:#8B938F;--dot-on:#FBD509;--dot-done:#111417;--dot-off:#C3CAC6;--ring:#B9C1BD;
+    --d1:#111417;--d2:#8B938F;--d3:#FBD509;--d4:#4E5653;--d5:#B4BCB8;--specks:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cg fill='%23111417'%3E%3Crect x='12' y='30' width='1' height='1' opacity='.45'/%3E%3Crect x='71' y='9' width='2' height='2' opacity='.3'/%3E%3Crect x='133' y='51' width='1' height='1' opacity='.5'/%3E%3Crect x='201' y='22' width='1' height='1' opacity='.35'/%3E%3Crect x='44' y='96' width='1' height='1' opacity='.3'/%3E%3Crect x='170' y='118' width='2' height='2' opacity='.25'/%3E%3Crect x='98' y='147' width='1' height='1' opacity='.45'/%3E%3Crect x='226' y='171' width='1' height='1' opacity='.4'/%3E%3Crect x='19' y='190' width='2' height='2' opacity='.2'/%3E%3Crect x='141' y='214' width='1' height='1' opacity='.35'/%3E%3Crect x='63' y='229' width='1' height='1' opacity='.3'/%3E%3C/g%3E%3Cg fill='%23111417'%3E%3Crect x='112' y='83' width='1' height='1' opacity='.45'/%3E%3Crect x='212' y='77' width='2' height='2' opacity='.25'/%3E%3Crect x='31' y='141' width='1' height='1' opacity='.4'/%3E%3Crect x='183' y='201' width='1' height='1' opacity='.35'/%3E%3C/g%3E%3C/svg%3E")}
+  :root[data-mode=disco]{
+    --bg:#1C0A24;--panel:#270F31;--panel-2:#34163F;--line:#4C255A;--rule:#3B1A47;--outline:#7A4A8A;
+    --text:#FFF4E6;--muted:#CDB4D3;--dim:#B79BBE;--accent:#FBD509;--accent-hover:#FFE34D;--pink:#FF7DB0;--off:#5A3268;
+    --dot-off:#5A3268;--ring:#5A3268;--speck-a:#FBD509;--speck-b:#FF7DB0;
+    --d1:#FF7DB0;--d2:#3ED9C8;--d3:#FF9A4D;--d4:#79B8FF;--d5:#B9E35C}
+
+  /* the switch */
+  .modes{display:flex;border:1px solid var(--outline)}
+  .modes button{min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--muted);cursor:pointer;font:500 11px/1 var(--font);letter-spacing:.12em;text-transform:uppercase}
+  .modes button+button{border-left:1px solid var(--outline)}
+  .modes button:hover{color:var(--text)}
+  .modes button[aria-pressed=true]{background:var(--text);color:var(--bg)}
+  .modes button:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+  /* the dance floor: a row of round lights. Lit = 1, unlit = 0, in ASCII:
+     disco spells DISCO; light and dark spell PURECOMPSCI */
+  .floor{height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1760' height='20'%3E%3Cpath fill='%231B1B1B' d='M2.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M42.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M82.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M102.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M122.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M142.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M162.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M202.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M242.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M282.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M322.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M362.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M402.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M422.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M462.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M482.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M522.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M542.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M562.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M602.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M642.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M682.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M702.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M722.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M742.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M802.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M842.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M862.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M962.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1002.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1022.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1082.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1122.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1162.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1202.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1222.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1242.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1262.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1282.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1322.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1362.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1382.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1442.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1482.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1502.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1522.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1542.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1602.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1642.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1662.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1702.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1722.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0'/%3E%3Cpath fill='%23FBD509' d='M22.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M62.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M502.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M582.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M622.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M982.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1042.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1062.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1102.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1462.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1562.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1582.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0'/%3E%3Cpath fill='%23EDEBE5' d='M182.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M222.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M262.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M302.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M662.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M762.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M782.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1142.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1182.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1622.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1682.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1742.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0'/%3E%3Cpath fill='%23979D97' d='M342.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M382.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M442.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M822.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M882.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M902.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M922.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M942.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1302.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1342.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1402.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1422.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0'/%3E%3C/svg%3E") 0 0/1760px 20px repeat-x;animation:floor-name 176s steps(88) infinite}
+  :root[data-mode=light] .floor{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1760' height='20'%3E%3Cpath fill='%23DDE2DF' d='M2.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M42.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M82.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M102.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M122.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M142.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M162.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M202.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M242.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M282.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M322.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M362.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M402.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M422.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M462.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M482.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M522.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M542.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M562.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M602.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M642.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M682.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M702.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M722.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M742.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M802.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M842.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M862.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M962.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1002.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1022.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1082.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1122.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1162.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1202.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1222.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1242.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1262.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1282.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1322.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1362.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1382.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1442.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1482.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1502.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1522.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1542.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1602.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1642.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1662.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1702.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M1722.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0'/%3E%3Cpath fill='%23FBD509' stroke='%23111417' d='M23 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M63 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M503 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M583 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M623 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M983 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M1043 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M1063 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M1103 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M1463 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M1563 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M1583 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0'/%3E%3Cpath fill='%23111417' stroke='%23111417' d='M183 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M223 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M263 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M303 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M663 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M763 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M783 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M1143 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M1183 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M1623 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M1683 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M1743 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0'/%3E%3Cpath fill='%238B938F' stroke='%23111417' d='M343 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M383 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M443 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M823 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M883 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M903 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M923 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M943 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M1303 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M1343 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M1403 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M1423 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0'/%3E%3C/svg%3E")}
+  :root[data-mode=disco] .floor{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='20'%3E%3Cpath fill='%2334163F' d='M2.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M42.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M62.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M82.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M122.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M142.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M162.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M202.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M222.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M262.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M282.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M322.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M362.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M402.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M422.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M482.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M522.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M542.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M562.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M582.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M642.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M682.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M702.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0'/%3E%3Cpath fill='%23FF7DB0' d='M22.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M102.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0'/%3E%3Cpath fill='%233ED9C8' d='M182.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M242.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M302.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0'/%3E%3Cpath fill='%23FF9A4D' d='M342.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M382.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M442.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M462.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0'/%3E%3Cpath fill='%2379B8FF' d='M502.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M602.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M622.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0'/%3E%3Cpath fill='%23B9E35C' d='M662.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M722.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M742.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M762.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M782.5 10a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0'/%3E%3C/svg%3E") 0 0/800px 20px repeat-x;animation:floor 80s steps(40) infinite}
+  @keyframes floor{to{background-position-x:-800px}}
+  @keyframes floor-name{to{background-position-x:-1760px}}
+  @media (prefers-reduced-motion:reduce){:root[data-mode] .floor{animation:none}}
+
+  /* the name: the domain leads, the rest is quieter */
+  .brand .name span{font-weight:400;color:var(--muted)}
+
+  /* ===== hub page ===== */
+  a.card{--c:var(--cd)}
+  [data-mode=light] a.card{--c:var(--cl)}
+  .top{padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
+  [data-mode=light] .mark i:first-child{outline:1px solid var(--text);outline-offset:-1px}
+  [data-mode=light] .mine .fill{background:#111417}
+  [data-mode=disco] a.card:nth-child(5n+1){--c:var(--d1)}[data-mode=disco] a.card:nth-child(5n+2){--c:var(--d2)}
+  [data-mode=disco] a.card:nth-child(5n+3){--c:var(--d3)}[data-mode=disco] a.card:nth-child(5n+4){--c:var(--d4)}[data-mode=disco] a.card:nth-child(5n+5){--c:var(--d5)}
+  /* disco: each card's own lights show its place in the list, in binary */
+  [data-mode=disco] a.card{border-top:1px solid var(--line)}
+  [data-mode=disco] a.card .band{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;height:16px;background:var(--bg)}
+  a.card .band i{background:var(--panel-2)}
+  a.card .band i.on{background:var(--c)}
+  [data-mode=disco] a.card .band i{width:12px;height:12px;border-radius:50%;place-self:center}
+  @media (max-width:700px){.top .modes{flex:1 1 100%;order:3}.top .modes button{flex:1}}
+  [data-mode=light] .track{background:#CFD5D2!important}
 </style>
 </head>
 <body>
-<header>
+<div class="top">
   <a class="back" href="https://draper1974.github.io/">← All courses</a>
-  <div class="badge">CAMBRIDGE INTERNATIONAL A LEVEL · 9618</div>
+  <span class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="name">purecompsci <span>revision hub</span></span></span>
+  <div class="modes" role="group" aria-label="Colour mode"><button type="button" data-m="light">Light</button><button type="button" data-m="dark">Dark</button><button type="button" data-m="disco">Disco</button></div>
+</div>
+<div class="floor" aria-hidden="true"></div>
+<header>
+  <div class="intro">
+  <div class="badge">Cambridge International A Level · 9618</div>
   <h1>Computer Science Revision Hub</h1>
   <p>Revise and practise every chapter of the syllabus. Work through each topic step by step, then test yourself on exam-style questions with full mark points.</p>
+  <div class="side" id="side"></div>
+  </div>
 </header>
 <main>
   <div class="grid">
-    <a class="card" href="ch13-bit-vault/" style="--c:#BE185D"><div class="band"></div><div class="body">
+    <a class="card" href="ch13-bit-vault/" style="--cd:#E84A8C;--cl:#BE185D"><div class="band" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i></div><div class="body">
       <div class="ch">Chapter 13</div><h2>Bit Vault</h2><div class="topic">Data Representation</div>
       <p class="desc">User-defined data types, file organisation and access, hashing, and floating-point numbers: normalisation, precision and rounding errors.</p>
       <div class="meta"><span class="paper">Paper 3</span><span class="play">Start →</span></div></div></a>
 
-    <a class="card" href="ch14-packet-run/" style="--c:#C2410C"><div class="band"></div><div class="body">
+    <a class="card" href="ch14-packet-run/" style="--cd:#F05211;--cl:#C2410C"><div class="band" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i></div><div class="body">
       <div class="ch">Chapter 14</div><h2>Packet Run</h2><div class="topic">Communication and Internet Technologies</div>
       <p class="desc">The TCP/IP protocol suite, HTTP, FTP, POP3, IMAP and SMTP, BitTorrent, circuit and packet switching, and routers.</p>
       <div class="meta"><span class="paper">Paper 3</span><span class="play">Start →</span></div></div></a>
 
-    <a class="card" href="ch15-chip-builder/" style="--c:#9A5B1E"><div class="band"></div><div class="body">
+    <a class="card" href="ch15-chip-builder/" style="--cd:#C57426;--cl:#9A5B1E"><div class="band" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i></div><div class="body">
       <div class="ch">Chapter 15</div><h2>Chip Builder</h2><div class="topic">Hardware and Virtual Machines</div>
       <p class="desc">RISC and CISC, pipelining, parallel processing and virtual machines, adders and flip-flops, Boolean algebra and Karnaugh maps.</p>
       <div class="meta"><span class="paper">Paper 3</span><span class="play">Start →</span></div></div></a>
 
-    <a class="card" href="ch16-control-room/" style="--c:#6D28D9"><div class="band"></div><div class="body">
+    <a class="card" href="ch16-control-room/" style="--cd:#9F72E6;--cl:#6D28D9"><div class="band" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i></div><div class="body">
       <div class="ch">Chapter 16 · Part 1</div><h2>The Control Room</h2><div class="topic">System Software – Process Management</div>
       <p class="desc">How the OS manages resources, multitasking and process states, scheduling routines, and interrupts.</p>
       <div class="meta"><span class="paper">Paper 3</span><span class="play">Start →</span></div></div></a>
 
-    <a class="card" href="ch16-page-fault/" style="--c:#0F766E"><div class="band"></div><div class="body">
+    <a class="card" href="ch16-page-fault/" style="--cd:#13968C;--cl:#0F766E"><div class="band" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i></div><div class="body">
       <div class="ch">Chapter 16 · Part 2</div><h2>Page Fault</h2><div class="topic">System Software – Memory Management</div>
       <p class="desc">Paging and segmentation, virtual memory, page replacement and disk thrashing.</p>
       <div class="meta"><span class="paper">Paper 3</span><span class="play">Start →</span></div></div></a>
 
-    <a class="card" href="ch16-compiler/" style="--c:#B45309"><div class="band"></div><div class="body">
+    <a class="card" href="ch16-compiler/" style="--cd:#DB650B;--cl:#B45309"><div class="band" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i></div><div class="body">
       <div class="ch">Chapter 16 · Part 3</div><h2>The Compiler</h2><div class="topic">System Software – Translation Software</div>
       <p class="desc">The stages of compilation, syntax diagrams and BNF, and Reverse Polish Notation.</p>
       <div class="meta"><span class="paper">Paper 3</span><span class="play">Start →</span></div></div></a>
 
-    <a class="card" href="ch17-courier/" style="--c:#B91C1C"><div class="band"></div><div class="body">
+    <a class="card" href="ch17-courier/" style="--cd:#E55656;--cl:#B91C1C"><div class="band" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="body">
       <div class="ch">Chapter 17 · Part 1</div><h2>The Courier</h2><div class="topic">Security</div>
       <p class="desc">Symmetric and asymmetric encryption, digital signatures and certificates, SSL/TLS and quantum cryptography.</p>
       <div class="meta"><span class="paper">Paper 3</span><span class="play">Start →</span></div></div></a>
 
-    <a class="card" href="ch17-whose-key/" style="--c:#9F1239"><div class="band"></div><div class="body">
+    <a class="card" href="ch17-whose-key/" style="--cd:#EB4B77;--cl:#9F1239"><div class="band" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i></div><div class="body">
       <div class="ch">Chapter 17 · Part 2</div><h2>Whose Key?</h2><div class="topic">Security – Encryption Keys</div>
       <p class="desc">Which key locks and which unlocks: private messages, digital signatures, certificates and the TLS handshake.</p>
       <div class="meta"><span class="paper">Paper 3</span><span class="play">Start →</span></div></div></a>
 
-    <a class="card" href="ch17-be-eve/" style="--c:#86198F"><div class="band"></div><div class="body">
+    <a class="card" href="ch17-be-eve/" style="--cd:#D448DF;--cl:#86198F"><div class="band" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i></div><div class="body">
       <div class="ch">Chapter 17 · Part 3</div><h2>Be Eve</h2><div class="topic">Security – Attacks and Defences</div>
       <p class="desc">Play the attacker and see how each security measure stops you, from ciphers and signatures to certificates and quantum keys.</p>
       <div class="meta"><span class="paper">Paper 3</span><span class="play">Start →</span></div></div></a>
 
-    <a class="card" href="ch18-machine-minds/" style="--c:#0E7490"><div class="band"></div><div class="body">
+    <a class="card" href="ch18-machine-minds/" style="--cd:#1292B5;--cl:#0E7490"><div class="band" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i></div><div class="body">
       <div class="ch">Chapter 18</div><h2>Machine Minds</h2><div class="topic">Artificial Intelligence</div>
       <p class="desc">Graphs, Dijkstra's and A* algorithms, supervised, unsupervised and reinforcement learning, neural networks, deep learning and back propagation.</p>
       <div class="meta"><span class="paper">Paper 3</span><span class="play">Start →</span></div></div></a>
 
-    <a class="card" href="ch20-class-act/" style="--c:#3347D9"><div class="band"></div><div class="body">
+    <a class="card" href="ch20-class-act/" style="--cd:#7381E5;--cl:#3347D9"><div class="band" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i></div><div class="body">
       <div class="ch">Chapter 20 · Part 1</div><h2>Class Act</h2><div class="topic">Further Programming – Object-Oriented Programming</div>
       <p class="desc">Classes and objects in pseudocode: attributes, methods, constructors, PRIVATE and PUBLIC, getters and setters, and encapsulation.</p>
       <div class="meta"><span class="paper">Paper 4</span><span class="play">Start →</span></div></div></a>
 
-    <a class="card" href="ch20-object-factory/" style="--c:#2B3FBF"><div class="band"></div><div class="body">
+    <a class="card" href="ch20-object-factory/" style="--cd:#7180DF;--cl:#2B3FBF"><div class="band" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="body">
       <div class="ch">Chapter 20 · Part 2</div><h2>Object Factory</h2><div class="topic">Further Programming – OOP in Python</div>
       <p class="desc">Classes in Python: __init__ and self, getters and setters, inheritance with super(), overriding, polymorphism and containment.</p>
       <div class="meta"><span class="paper">Paper 4</span><span class="play">Start →</span></div></div></a>
 
-    <a class="card" href="ch20-machine-room/" style="--c:#3730A3"><div class="band"></div><div class="body">
+    <a class="card" href="ch20-machine-room/" style="--cd:#847ED9;--cl:#3730A3"><div class="band" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i></div><div class="body">
       <div class="ch">Chapter 20 · Part 3</div><h2>The Machine Room</h2><div class="topic">Further Programming – Low-Level and Imperative Programming</div>
       <p class="desc">Programming paradigms, then tracing and writing assembly code with immediate, direct, indirect, indexed and relative addressing.</p>
       <div class="meta"><span class="paper">Paper 4</span><span class="play">Start →</span></div></div></a>
 
-    <a class="card" href="ch20-case-closed/" style="--c:#1F2F8C"><div class="band"></div><div class="body">
+    <a class="card" href="ch20-case-closed/" style="--cd:#6F80DF;--cl:#1F2F8C"><div class="band" aria-hidden="true"><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="body">
       <div class="ch">Chapter 20 · Part 4</div><h2>Case Closed</h2><div class="topic">Further Programming – Declarative Programming</div>
       <p class="desc">Facts, rules and goals, writing clauses with variables, and how a query is solved by backtracking.</p>
       <div class="meta"><span class="paper">Paper 4</span><span class="play">Start →</span></div></div></a>
@@ -185,7 +287,7 @@ footer .disc{display:block;margin-top:6px;font-size:12px}
         '<span class="pp"><b>' + pct + '%</b></span></div>';
     });
     m.innerHTML = h;
-    document.querySelector('header').appendChild(m);
+    document.getElementById('side').appendChild(m);
   }
   // Paper filters (only when the hub has more than one paper)
   var papers = [];
@@ -201,8 +303,31 @@ footer .disc{display:block;margin-top:6px;font-size:12px}
       };
       f.appendChild(b);
     });
-    document.querySelector('header').appendChild(f);
+    document.getElementById('side').appendChild(f);
   }
+})();
+</script>
+<script>
+(function () {
+  // colour modes: Light / Dark / Disco, remembered in this browser (cshub-mode)
+  var root = document.documentElement, M = ['light', 'dark', 'disco'];
+  var all = document.querySelector('.modes'), one = document.querySelector('#cshub-bar .cshub-mode');
+  function saved() { try { var m = localStorage.getItem('cshub-mode'); return M.indexOf(m) < 0 ? 'disco' : m; } catch (e) { return root.getAttribute('data-mode') || 'disco'; } }
+  function show(m) {
+    root.setAttribute('data-mode', m);
+    if (all) [].forEach.call(all.children, function (b) { b.setAttribute('aria-pressed', b.dataset.m === m ? 'true' : 'false'); });
+    if (one) {
+      one.textContent = m;
+      one.setAttribute('aria-label', 'Colour mode: ' + m + '. Change to ' + M[(M.indexOf(m) + 1) % 3]);
+    }
+    window.dispatchEvent(new Event('cshub-mode'));
+  }
+  function pick(m) { try { localStorage.setItem('cshub-mode', m); } catch (e) {} show(m); }
+  if (all) all.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) pick(b.dataset.m); });
+  if (one) one.addEventListener('click', function () { pick(M[(M.indexOf(root.getAttribute('data-mode')) + 1) % 3]); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) show(saved()); });              // back button
+  window.addEventListener('storage', function (e) { if (e.key === 'cshub-mode') show(saved()); });   // changed in another tab
+  show(saved());
 })();
 </script>
 </body>
