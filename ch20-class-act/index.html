@@ -582,6 +582,10 @@ textarea.ans{background:var(--rh-panel-2);border:1px solid var(--rh-line-strong)
 .rush-meter{background:var(--rh-line-strong)}
 .rush-meter i{background:var(--rh-accent)}
 
+/* locked or used buttons: dashed outline and quiet text, never faded out */
+.btn-reset:disabled,.btn-hint:disabled,.btn-act:disabled,.btn-small:disabled,.chip.used,.chip:disabled{opacity:1;color:var(--rh-muted);border:1px dashed var(--rh-line-strong)}
+.btn-sec{color:var(--rh-text)}
+
 /* ==========================================================================
    Colour modes. Everything above is dark. Light and disco only
    redefine the tokens. The course bar's button sets data-mode on <html>.
