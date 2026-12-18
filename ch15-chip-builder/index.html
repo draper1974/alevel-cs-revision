@@ -735,6 +735,20 @@ table.tt td.in{color:var(--rh-muted)}
 #cshub-bar .cshub-a:focus-visible::before,#cshub-bar .cshub-reset:focus-visible::before{box-shadow:inset 0 0 0 2px var(--rh-accent-line)}
 @media (prefers-reduced-motion:reduce){#cshub-bar .cshub-a::before,#cshub-bar .cshub-reset::before{transition:none}}
 </style>
+<style id="rh-rounded">
+/* Rounded corners for Chip Builder (A Level chapter 15; same design as Logic Gate Quest). Look only. LED segments, letter tags, result dots, tables, the K-map grid and the pipeline grid's table stay square. */
+.module{border-radius:20px!important}
+.hero,.hero img{border-radius:20px!important}
+.console,.banner,.fig,.rules,.preview,.term,.lv,.bd,.feedback,.hint-box,.learn-rule{border-radius:14px!important}
+.choice-btn,.orditem,.learn-btn,.tadd,.readout,.segbtn,.palbtn,.pcell,.vbtn,.cellbtn,.lawrow select,.banner img{border-radius:10px!important}
+.km td.c .cellbtn{border-radius:0!important}
+.group-h span{border-radius:6px!important}
+.btn,.btn-power,.btn-half,.btn-sec,.home-btn,.tdel,.learn-close,.badge,.lv-best,.marks{border-radius:999px!important}
+@supports (corner-shape:squircle){
+.module,.hero,.hero img{corner-shape:squircle;border-radius:34px!important}
+.console,.banner,.fig,.rules,.preview,.term,.lv,.bd,.feedback,.hint-box,.learn-rule{corner-shape:squircle;border-radius:24px!important}
+}
+</style>
 </head>
 <body>
 <nav id="cshub-bar" aria-label="Course navigation"><a class="cshub-a" href="../">← <span class="cshub-long">All chapters</span><span class="cshub-short">Chapters</span></a><span class="cshub-mid">A Level 9618 · Chapter 15 · Chip Builder</span><button class="cshub-mode" type="button">disco</button><button class="cshub-reset" type="button">Reset<span class="cshub-long"> progress</span></button><a class="cshub-a cshub-next" href="../ch16-control-room/" title="Next: Chapter 16 · Part 1 – The Control Room"><span><span class="cshub-long">Next: </span>The Control Room</span> →</a></nav>
