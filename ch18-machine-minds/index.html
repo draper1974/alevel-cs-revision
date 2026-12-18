@@ -702,6 +702,62 @@ textarea.ans{background:var(--rh-panel-2);border:1px solid var(--rh-line-strong)
 #cshub-bar .cshub-a:focus-visible::before,#cshub-bar .cshub-reset:focus-visible::before{box-shadow:inset 0 0 0 2px var(--rh-accent-line)}
 @media (prefers-reduced-motion:reduce){#cshub-bar .cshub-a::before,#cshub-bar .cshub-reset::before{transition:none}}
 </style>
+<style id="rh-rounded">
+/* ===== Rounded corners for the A Level main template (pilot: Bit Vault, 18 Dec 2026) =====
+   The same look as the main page and hubs: big boxes 20px, boxes inside them 14px,
+   small tiles 10px, buttons and labels as pills, dots as circles.
+   Only shapes change. Sizes, layout, words and scripts are unchanged.
+   Every rule needs !important because rh-theme.css squares every corner with
+   *,*::before,*::after{border-radius:0!important}; a class beats *, so these win.
+   Kept square on purpose: the parts of drawings and grids (table cells, memory and stack cells,
+   cipher and photon grids, packet pieces, class diagrams), so answers read exactly as before.
+   Frames around figures and tables are rounded like any other box; what is inside them is not. */
+
+/* big boxes: the question panel and the score bar at the top */
+.module,.console{border-radius:20px!important}
+
+/* boxes inside them */
+.wing,.zone,.banner,.feedback,.fpbox,.picker,.par-box,.scard,.ms,.choice-btn,.learn-btn,.bd,.code,.learn-code,textarea.ans,.step,.runlog,.kb,.pcard,.rec,.ans-line,.brow{border-radius:14px!important}
+.ltable{border-radius:14px!important}                     /* table frame only (it already clips its cells) */
+.hint-box,.learn-rule,.witness{border-radius:14px!important}   /* notes with a coloured stripe on the left: rounded like the banner and feedback boxes, so the stripe curves at the corners the same way */
+
+/* small tiles and inputs */
+.readout,.bit,.slotc,.opt,.pick,.par-line,.qk,.target-key,input.numin,.gap{border-radius:10px!important}
+.banner img{border-radius:10px!important}
+.slotc .sv,.prompt code{border-radius:6px!important}
+
+/* buttons and labels: pills */
+.btn,.btn-main,.btn-sec,.btn-exit,.btn-act,.btn-small,.btn-alt,.btn-run,.wing-go,.zone-go,.level-go,.hop-go,.sbin,.chip,.marks,.ref,.cd-tab,.tab,.rush-meter{border-radius:999px!important}
+
+/* dots and round badges */
+.q-level i,.ri i,.spark,.learn-close,.choice-letter{border-radius:50%!important}
+
+/* Apple-style squircle corners where the browser supports them (newer Chrome); Safari keeps the normal rounding */
+@supports (corner-shape:squircle){
+  .module,.console{corner-shape:squircle;border-radius:34px!important}
+  .wing,.zone,.banner,.feedback,.fpbox,.picker,.par-box,.scard,.ms,.choice-btn,.learn-btn,.bd,.code,.learn-code,textarea.ans,.step,.runlog,.kb,.pcard,.rec,.ans-line,.brow,.ltable{corner-shape:squircle;border-radius:24px!important}
+}
+
+/* ---- parts used by only some games in the template (added 18 Dec 2026, after the Bit Vault pilot) ---- */
+/* boxes */
+.hop,.mrow,.gaptext,.gap-text,.flow,.rpk,.pk-row,.netfig,.fig,.st-fig,.prose,.vtext,.popt,.ask,.sd,.bnf,.crow,.rctl,.tline,.kcard,.slot,.dgrow,.orig,.term,.outcome,.target,.level,.goal,.run-log,.fill-item,.st-row,.rulebox,.scen{border-radius:14px!important}
+.dtable,.gtable,.ftable,.atable,.tt{border-radius:14px!important}   /* table frames */
+/* small tiles, inputs and small buttons */
+.mopt,.fnode,.stmt,.pkb,.nbtn,.gt,.rbtn,.rt,.tile,.cert,.dbtn,.pbtn,.ev li,.streview div,.dgrow .msg,.ask input,.crow input,.lab input,.fill-item input,.asm-row select,.asm-row input,.asm-row .del{border-radius:10px!important}
+.wordlist span,.tt input{border-radius:6px!important}
+/* pills */
+.runb,.btn-launch,.pill{border-radius:999px!important}
+@supports (corner-shape:squircle){
+  .hop,.mrow,.gaptext,.gap-text,.flow,.rpk,.pk-row,.netfig,.fig,.st-fig,.prose,.vtext,.popt,.ask,.sd,.bnf,.crow,.rctl,.tline,.kcard,.slot,.dgrow,.orig,.term,.outcome,.target,.level,.goal,.run-log,.fill-item,.st-row,.dtable,.gtable,.ftable,.atable,.tt{corner-shape:squircle;border-radius:24px!important}
+}
+/* inner pieces */
+.slot .sv{border-radius:10px!important}             /* the "Tap here, then a key" target inside a key slot */
+.vt{border-radius:6px!important}                    /* clickable words in the "fix the weak answer" questions */
+.pkb::before{border-radius:10px 10px 0 0!important} /* the coloured cap on a packet tile follows the tile's rounded top */
+/* keep as before: a shared class name sits inside a diagram here */
+.cd,.cd *{border-radius:0!important}            /* class diagrams in the Chapter 20 games (.cd-sec.target would otherwise pick up .target) */
+.brow .slot{border-radius:6px!important}        /* the small slots inside an answer row keep their tile size, not the .slot box size */
+</style>
 </head>
 <body>
 <nav id="cshub-bar" aria-label="Course navigation"><a class="cshub-a" href="../">← <span class="cshub-long">All chapters</span><span class="cshub-short">Chapters</span></a><span class="cshub-mid">A Level 9618 · Chapter 18 · Machine Minds</span><button class="cshub-mode" type="button">disco</button><button class="cshub-reset" type="button">Reset<span class="cshub-long"> progress</span></button><a class="cshub-a cshub-next" href="../ch20-class-act/" title="Next: Chapter 20 · Part 1 – Class Act"><span><span class="cshub-long">Next: </span>Class Act</span> →</a></nav>
